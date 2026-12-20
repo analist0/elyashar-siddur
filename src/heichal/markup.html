@@ -7,15 +7,16 @@
 <dialog id=hx-lockd aria-labelledby=hx-lock-h><section><h2 id=hx-lock-h>נעילת כוונות אישיות</h2><button type=button class=hx-close onclick="this.closest('dialog').close()">סגירה</button></section><div id=hx-lock-body></div></dialog>
 <dialog id=hx-syncd aria-labelledby=hx-sync-h><section><h2 id=hx-sync-h>סנכרון בין מכשירים</h2><button type=button class=hx-close onclick="this.closest('dialog').close()">סגירה</button></section><div id=hx-sync-body></div></dialog>
 <script type="text/plain" id="hx-gsap">/*GSAP*/</script>
-<div id=hx-learn hidden role=dialog aria-modal=true aria-label="ללמוד לכוון">
-<header><h1>ללמוד לכוון · <b id=lr-title></b></h1>
+<div id=hx-learn hidden role=dialog aria-modal=true aria-label="סידור כוונות אלישר">
+<div class=frame aria-hidden=true><i class="orn a"></i><i class="orn b"></i><i class="orn c"></i><i class="orn d"></i></div>
+<header><h1 id=lr-h><b id=lr-title></b></h1>
 <div class=seg role=group aria-label="מצב"><button type=button id=lr-mLearn aria-pressed=true>לימוד</button><button type=button id=lr-mPray aria-pressed=false>תפילה</button></div>
-<div class=lr-sz role=group aria-label="גודל כתב"><button type=button id=lr-sm aria-label="הקטנת כתב">א−</button><button type=button id=lr-bg aria-label="הגדלת כתב">א+</button></div>
+<div class=lr-tools><div class=lr-sz role=group aria-label="גודל כתב"><button type=button id=lr-sm aria-label="הקטנת כתב">א−</button><button type=button id=lr-bg aria-label="הגדלת כתב">א+</button></div>
 <button type=button class="lr-x lr-ai" id=lr-ai title="עוזר כוונות" aria-label="עוזר כוונות">✦</button>
-<button type=button class=lr-x id=lr-close aria-label="סגירה">✕</button></header>
+<button type=button class=lr-x id=lr-close aria-label="סגירה">✕</button></div></header>
 <div id=lr-note></div>
 <div id=lr-aip hidden></div>
-<div id=lr-scroller><div id=lr-page><div id=lr-txt></div><div id=lr-cur aria-hidden=true></div><div id=lr-cue aria-hidden=true></div><canvas id=lr-fx aria-hidden=true></canvas><div id=lr-kl aria-hidden=true></div></div></div>
+<div id=lr-scroller><div id=lr-page><div id=lr-txt></div><div id=lr-cue aria-hidden=true></div><canvas id=lr-fx aria-hidden=true></canvas><div id=lr-kl aria-hidden=true></div></div></div>
 <section id=lr-card aria-live=polite><div id=lr-cw>—<small>בחרו מילה או לחצו ▶</small></div><div id=lr-cb><div class=r><span class="t p">פירוש</span><span>כל מילה עם נקודה פותחת כאן את הפירוש, הכוונה והמקור.</span></div></div></section>
 <div id=lr-bar><div id=lr-prog aria-label="התקדמות"></div><div id=lr-ctl><button type=button class=r id=lr-prev aria-label="מילה קודמת">→</button><button type=button class=r id=lr-play aria-label="הפעלה">▶</button><button type=button class=r id=lr-next aria-label="מילה הבאה">←</button><label>קצב <input type=range id=lr-speed min=40 max=220 step=5 value=90> <span id=lr-wpm></span></label></div></div>
 </div>

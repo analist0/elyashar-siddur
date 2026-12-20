@@ -8,7 +8,6 @@ const LIST=[
  {id:'light',name:'אותיות אור',desc:'רקע כהה ואותיות מוארות'},
  {id:'hitbod',name:'התבודדות',desc:'מילה אחר מילה'},
  {id:'kabbalah',name:'סידור מקובלים',desc:'שכבות כוונות ושמות'},
- {id:'learn',name:'ללמוד לכוון',desc:'מילה אחר מילה, עם כרטיס פירוש'},
  {id:'access',name:'נגישות',desc:'אותיות גדולות וניגודיות מותאמת'}
 ]
 let current=null
@@ -35,14 +34,10 @@ function set(id,{open=false}={}){
 }
 // פותח את התצוגה המתאימה לתבנית אחרי שהמיקום נבחר
 function openView(){
- const id=current
+ // סידור אחד: כל קריאה נפתחת באותו קורא
  if(!$id('lens').hidden)$id('exitL').click()
- if(id==='book'){if(has3D()){window.enterPages();return}}
- else if(!$id('reader').hidden)$id('flat3').click()
- if(id==='learn'){HX.learn.open(siddur.p,siddur.k);return}
- if(id==='focus'){inner()?.enter(siddur.p,siddur.k);return}
- if(id==='hitbod'){HX.hit.show();return}
- if(id==='scroll')flow()
+ if(!$id('reader').hidden)$id('flat3').click()
+ HX.learn.open(siddur.p,siddur.k)
 }
 // ---- מגילת קלף: הקטעים הבאים ממשיכים ברצף מתחת לקטע הנוכחי ----
 function flow(){

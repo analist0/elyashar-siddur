@@ -46,7 +46,7 @@ function start(p,k){
  const $=s=>root.querySelector(s)
  const reduced=HX.reduced()
  const TEXT=textFor(p),OV=ovGet(p),KL=kavFor(p)
- const startAt=Math.max(0,(p===78?PRELUDE.split(/\s+/).length:0)+(k||0))
+ const OFF=p===78?PRELUDE.split(/\s+/).length:0,startAt=Math.max(0,OFF+(k||0))
  // ---------- בניית הטקסט ----------
  const W=[]
  const seen={}
@@ -93,33 +93,46 @@ function tick(dt){
  cx.globalCompositeOperation='source-over'}
 gsap.ticker.add((t,d)=>tick(Math.min(.05,d/1000)))
 
-// ---------- הסמן ----------
-const curEl=$('#lr-cur'),cue=$('#lr-cue')
-let cur=-1,playing=false,learn=true,wpm=90,timer=null,fillTw=null,live=null
-function place(i,instant){const b=box(W[i].el),pad=6
- gsap.to(curEl,{left:b.l-pad,top:b.t+b.h*.12,width:b.w+pad*2,height:b.h*.8,duration:instant||reduced?0:.22,ease:'power3.out'})}
+// ---------- הקורא: בלי סמן. המילה הנוכחית מוארת, והקריאה עוברת במעבר רך ----------
+const cue=$('#lr-cue')
+let cur=-1,playing=false,learn=true,wpm=90,timer=null,fillTw=null,live=null,saveT=0
+function place(){}
 function scrollTo(i){const sc=$('#lr-scroller'),r=W[i].el.getBoundingClientRect(),s=sc.getBoundingClientRect()
- if(r.top<s.top+70||r.bottom>s.bottom-40)sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height*.38})}
+ if(r.top<s.top+90||r.bottom>s.bottom-60)sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height*.4})}
 
-// ---------- כוונה פורחת: יוצאת מהמילה, עולה מעליה, ומתפוגגת לאור ----------
+// ---------- הכוונה: אותיות אור שפורחות באוויר מעל המילה, גדלות, מתפזרות ונעלמות ----------
+const LET=/[\u05D0-\u05EA][\u0591-\u05C7]*|[^\u05D0-\u05EA]/g
 function bloom(i){
  const k=W[i].k,b=box(W[i].el),fs=parseFloat(getComputedStyle($('#lr-txt')).fontSize),col=k.color||C[k.lv]||C.kav
- const size=(k.size||1)*fs*.5,el=document.createElement('div');el.className='kv';el.style.color=col;el.style.fontSize=size+'px'
- el.style.textShadow=`0 0 10px ${col}cc,0 0 26px ${col}66`
- el.innerHTML=(learn&&k.lv==='remez'?`<small style="color:${col}">${LV.remez}</small>`:'')+k.short
- el.style.left=b.x+'px';el.style.top=b.t+'px';$('#lr-kl').append(el)
- const rise=fs*.7,tl=gsap.timeline()
- tl.fromTo(el,{xPercent:-50,yPercent:-100,y:4,scale:.5,opacity:0,filter:'blur(8px)'},{y:-rise*.55,scale:1,opacity:1,filter:'blur(0px)',duration:reduced?0:.32,ease:'expo.out'})
-   .to(el,{y:-rise,duration:1.1,ease:'sine.inOut'})
- return {el,tl,col,k,b}
+ const size=(k.size||1)*fs*.46,el=document.createElement('div');el.className='kv';el.style.color=col;el.style.fontSize=size+'px'
+ el.style.textShadow=`0 0 8px ${col}ee,0 0 22px ${col}99,0 0 48px ${col}55`
+ if(learn&&k.lv==='remez'){const sm=document.createElement('small');sm.style.color=col;sm.textContent=LV.remez;el.append(sm)}
+ const chars=(k.short.match(LET)||[]).map(ch=>{const c=document.createElement('span');c.className='c';c.textContent=ch===' '?'\u00a0':ch;el.append(c);return c})
+ el.style.left=b.x+'px';el.style.top=(b.t+b.h*.1)+'px';$('#lr-kl').append(el)
+ const L={el,col,k,b,size,done:false},tl=gsap.timeline();L.tl=tl
+ gsap.set(el,{xPercent:-50,yPercent:-100})
+ if(reduced){tl.fromTo(el,{opacity:0},{opacity:1,duration:.2}).to(el,{opacity:0,duration:.4},1.3).call(()=>{L.done=true;el.remove()})}
+ else{
+  // פריחה: כל אות נולדת מטושטשת וקטנה, מהמרכז החוצה
+  tl.fromTo(chars,{y:16,scale:.2,opacity:0,filter:'blur(12px)'},{y:0,scale:1,opacity:1,filter:'blur(0px)',duration:.6,ease:'back.out(2.2)',stagger:{each:.05,from:'center'}},0)
+  // ציפה: עולה וגדלה כל הזמן, בלי לעצור
+  tl.fromTo(el,{y:8,scale:.8},{y:-fs*1.75,scale:1.85,duration:2.3,ease:'power1.out'},0)
+  // התמוססות: האותיות מתרחקות כאור ונעלמות
+  tl.call(()=>scatter(L,false),null,1.55)
+  tl.to(chars,{opacity:0,y:'-=26',x:()=>rnd(-34,34),scale:1.35,filter:'blur(14px)',duration:.7,ease:'power2.in',stagger:{each:.035,from:'random'}},1.55)
+  tl.call(()=>{L.done=true;el.remove()})}
+ return L
 }
-function release(L,keep){ // המילה הבאה: הכוונה מתפרקת לחלקיקי אור
- if(!L)return;L.tl.kill()
- const r=L.el.getBoundingClientRect(),p=page.getBoundingClientRect(),m={x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2},c=rgb(L.col),fs=parseFloat(L.el.style.fontSize)
- if(!reduced)for(const [dx,dy] of sample(L.k.short,fs)){const hold=keep&&Math.random()<.45
+function scatter(L,keep){ // חלקיקי אור במקום שבו האותיות נמצאות עכשיו
+ if(reduced)return
+ const r=L.el.getBoundingClientRect(),p=page.getBoundingClientRect(),m={x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2},c=rgb(L.col),fs=L.size*(+gsap.getProperty(L.el,'scale')||1)
+ for(const [dx,dy] of sample(L.k.short,fs)){const hold=keep&&Math.random()<.45
   P.push(hold?{x:m.x+dx,y:m.y+dy,life:0,r:rnd(1,1.8),c,mode:'hover',ax:L.b.x+rnd(-L.b.w*.3,L.b.w*.3),ay:L.b.t-fs*.4,a:rnd(0,6.28),rad:rnd(4,L.b.w*.45),w:rnd(.6,1.3)*(Math.random()<.5?-1:1),ph:rnd(0,9),side:L.k.m==='אברהם'?1:-1}
-   :{x:m.x+dx,y:m.y+dy,vx:dx*rnd(.8,1.8),vy:rnd(-70,-15),life:0,max:rnd(.6,1.3),r:rnd(.7,1.5),c,mode:'drift'})}
- gsap.to(L.el,{opacity:0,scale:1.2,filter:'blur(5px)',duration:.25,onComplete:()=>L.el.remove()});
+   :{x:m.x+dx,y:m.y+dy,vx:dx*rnd(.6,1.4),vy:rnd(-80,-20),life:0,max:rnd(.8,1.6),r:rnd(.7,1.6),c,mode:'drift'})}
+}
+function release(L,keep){ // המילה הבאה לפני שהכוונה נעלמה: היא מתפרקת מיד
+ if(!L||L.done)return;L.done=true;L.tl.kill();scatter(L,keep)
+ gsap.to(L.el,{opacity:0,scale:'+=0.25',filter:'blur(6px)',duration:.3,onComplete:()=>L.el.remove()})
 }
 function union(i){ // חסד וגבורה מתאחדים לתפארת
  const b=box(W[i].el),cT=rgb(C.tiferet),lift=b.h*1.4
@@ -150,13 +163,14 @@ function go(i,{fromUser}={}){
  if(back||fromUser&&Math.abs(i-cur)>1){P.length=0;flashes=[];$('#lr-kl').replaceChildren()}
  cur=i;W.forEach((w,j)=>{w.el.classList.toggle('read',j<i);w.el.classList.toggle('now',j===i)})
  ;[...prog.children].forEach((s,j)=>{s.classList.toggle('done',j<i);s.classList.toggle('on',j===i)})
- place(i);scrollTo(i);card(i)
+ scrollTo(i);card(i)
+ const kk=i-OFF;if(kk>=0){HX.cfg.last={p,k:kk};clearTimeout(saveT);saveT=setTimeout(()=>HX.save(),900)}
  const k=W[i].k
  cue.style.opacity=0
  if(k?.cue){const b=box(W[i].el);cue.dataset.ico=k.ico;cue.textContent=k.cue;Object.assign(cue.style,{left:b.x+'px',top:(b.t+b.h*.92)+'px'});gsap.fromTo(cue,{opacity:0,y:-6},{opacity:1,y:0,duration:.3})}
  if(k){if(k.fx==='union'&&!back&&P.some(p=>p.mode==='hover'))union(i);else live=bloom(i)}
  const d=dur(i)
- clearTimeout(timer);if(playing)timer=setTimeout(()=>{if(cur<W.length-1)go(cur+1);else stop(true)},d*1000)
+ clearTimeout(timer);if(playing)timer=setTimeout(()=>{const playing0=playing;if(cur<W.length-1)go(cur+1);else{stop(true);if(p<data.length-1&&playing0)setTimeout(()=>{if(!dead)HX.learn.open(p+1,0,{autoplay:true})},1100)}},d*1000)
 }
 function dur(i){const k=W[i].k,base=60/wpm;if(!k)return base;return base+(learn?.55:.12)+(k.hold?k.hold*.35:0)}
 function setPlaying(){playing=true;$('#lr-play').textContent='❚❚';$('#lr-play').setAttribute('aria-label','השהיה')}
@@ -164,14 +178,15 @@ function play(){if(cur>=W.length-1)cur=-1;setPlaying();go(cur+1)}
 function stop(end){playing=false;clearTimeout(timer);$('#lr-play').textContent='▶';$('#lr-play').setAttribute('aria-label','הפעלה')
  if(end){if(live){release(live,false);live=null};cue.style.opacity=0}}
 $('#lr-play').onclick=()=>playing?stop():play()
-$('#lr-next').onclick=()=>{stop();go(cur+1,{fromUser:true})}
-$('#lr-prev').onclick=()=>{stop();go(Math.max(0,cur-1),{fromUser:true})}
+$('#lr-next').onclick=()=>{stop();if(cur>=W.length-1&&p<data.length-1)HX.learn.open(p+1,0);else go(cur+1,{fromUser:true})}
+$('#lr-prev').onclick=()=>{stop();if(cur<=0&&p>0)HX.learn.open(p-1,0);else go(Math.max(0,cur-1),{fromUser:true})}
 $('#lr-txt').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;const was=playing;stop();if(was)setPlaying();go(i,{fromUser:true})}
 prog.onclick=e=>{const r=prog.getBoundingClientRect(),i=Math.min(W.length-1,Math.floor((r.right-e.clientX)/r.width*W.length));stop();go(i,{fromUser:true})}
 const sp=$('#lr-speed'),showW=()=>$('#lr-wpm').textContent=wpm+' מילים בדקה';sp.oninput=()=>{wpm=+sp.value;showW()};showW()
 function mode(l){learn=l;$('#lr-mLearn').setAttribute('aria-pressed',l);$('#lr-mPray').setAttribute('aria-pressed',!l);root.classList.toggle('pray',!l)
  if(!l){wpm=Math.max(wpm,130)}else wpm=Math.min(wpm,90);sp.value=wpm;showW();requestAnimationFrame(resize)}
-$('#lr-mLearn').onclick=()=>mode(true);$('#lr-mPray').onclick=()=>mode(false)
+$('#lr-mLearn').onclick=()=>{mode(true);HX.set('rmode','learn')};$('#lr-mPray').onclick=()=>{mode(false);HX.set('rmode','pray')}
+if(HX.cfg.rmode==='pray')mode(false)
 const onKey=e=>{if(root.hidden||e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return
  if(e.code==='Space'){e.preventDefault();playing?stop():play()}
  else if(e.key==='ArrowLeft'){stop();go(cur+1,{fromUser:true})}else if(e.key==='ArrowRight'){stop();go(Math.max(0,cur-1),{fromUser:true})}}
@@ -180,21 +195,22 @@ document.fonts.ready.then(()=>{if(dead)return;resize();go(startAt);place(startAt
 
  return {
   words:()=>W.map((w,i)=>({i,b:w.b,has:!!w.k})),
-  go:i=>go(i),get cur(){return cur},
-  destroy(){dead=true;stop();clearTimeout(timer);for(const f of cleanup)f();gsap.killTweensOf('*');P.length=0;$('#lr-kl').replaceChildren();root.querySelectorAll('.ring').forEach(r=>r.remove())}
+  go:i=>go(i),play,get cur(){return cur},
+  destroy(){dead=true;stop();clearTimeout(timer);clearTimeout(saveT);HX.save();for(const f of cleanup)f();gsap.killTweensOf('*');P.length=0;$('#lr-kl').replaceChildren();root.querySelectorAll('.ring').forEach(r=>r.remove())}
  }
 }
-function open(p=78,k=0){
+function open(p=78,k=0,opts={}){
  root=$id('hx-learn');if(!root)return
  if(inst){inst.destroy();inst=null}
  state={p,k}
  root.hidden=false;document.body.classList.add('hx-learn-on')
  $id('lr-title').textContent=p===78?'ברכת אבות':(data[p]?.[0]||'')
- $id('lr-note').innerHTML=p===78?'בברכה הראשונה <b>חובה לכוון את פירוש המילים</b> (שו״ע או״ח קא א). נקודה מעל מילה מסמנת שיש לה כוונה.':'קוראים מילה אחר מילה. לחיצה על מילה מעבירה אליה. כוונות מפורטות יש כרגע בברכת אבות.'
+ $id('lr-note').innerHTML=p===78?'בברכה הראשונה <b>חובה לכוון את פירוש המילים</b> (שו״ע או״ח קא א). יהלום קטן מעל מילה מסמן שיש לה כוונה.':'לחיצה על מילה מעבירה אליה. כוונות מפורטות יש כרגע בברכת אבות.'
  applySize()
  inst=start(p,k)
  if(!inst){root.hidden=true;alert('לא ניתן לטעון את אנימציית הקריאה.');return}
  $id('lr-close').focus({preventScroll:true})
+ if(opts.autoplay)document.fonts.ready.then(()=>setTimeout(()=>inst&&inst.play(),400))
 }
 function close(){
  if(inst){inst.destroy();inst=null}

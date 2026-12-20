@@ -82,10 +82,8 @@ function typeSec(){
 }
 function open(focus){
  dlg=$id('hx-my');const body=$id('hx-my-body')
- const forms=el('div',{class:'hx-forms'});HX.forms.cards(forms)
  body.replaceChildren(
   section('cover','כריכה',...gallery()),
-  section('form','צורת קריאה',el('p',{class:'hx-note',text:'תבנית היא רק נקודת התחלה. גודל כתב, מרווח וניגודיות ששיניתם נשמרים גם כשמחליפים תבנית.'}),forms),
   section('type','כתב וגופנים',...typeSec()),
   section('kav','כוונות',...kavanot()),
   section('prayer','תפילה',...prayerSec()),
