@@ -1,0 +1,83 @@
+/* היכל · קורא הכוונות (ללמוד לכוון) */
+#hx-learn{--serif:var(--hxfont,"Frank Ruhl Libre","Noto Serif Hebrew","Times New Roman",serif);--ui:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--gold:#f2cf86;--ink:#f6ecd4;--glass:#0c2a25cc;--line:#e6c27a33;position:fixed;inset:0;z-index:760;display:flex;flex-direction:column;overflow:hidden;font-family:var(--ui);color:var(--ink);box-sizing:border-box;background:radial-gradient(ellipse 70% 50% at 70% 0%,#12463b55,transparent 70%),radial-gradient(ellipse 80% 60% at 20% 100%,#1b2f5a33,transparent 70%),radial-gradient(ellipse 100% 80% at 50% 40%,#0b2c26,#03110f 75%)}
+#hx-learn[hidden]{display:none}
+#hx-learn *{box-sizing:border-box}
+#hx-learn .lr-x{border:1px solid var(--line);background:#ffffff0d;color:#e9f0ec;border-radius:50%;width:38px;height:38px;font-size:16px;cursor:pointer}
+#hx-learn .lr-sz{display:flex;gap:4px}#hx-learn .lr-sz button{border:1px solid var(--line);background:#ffffff0d;color:#e9f0ec;border-radius:12px;padding:6px 10px;font:600 13px var(--ui);cursor:pointer}
+#hx-learn header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 4px}
+#hx-learn header h1{margin:0;font:600 15px var(--ui);color:#cfe0d5;letter-spacing:.03em}
+#hx-learn header h1 b{color:var(--gold);font-weight:700}
+#hx-learn .seg{display:flex;background:#ffffff0d;border:1px solid var(--line);border-radius:22px;padding:3px}
+#hx-learn .seg button{border:0;background:none;color:#d6e4dc;font:600 13px var(--ui);padding:7px 13px;border-radius:18px;cursor:pointer}
+#hx-learn .seg button[aria-pressed=true]{background:linear-gradient(115deg,#c9964a,#ffe6aa);color:#12302a}
+#hx-learn #lr-note{margin:2px 16px 0;font-size:12.5px;color:#a9c2b8;text-align:center}
+#hx-learn #lr-note b{color:#ffe1a2;font-weight:600}
+#hx-learn #lr-scroller{flex:1;overflow:auto;scroll-behavior:smooth;padding:8px 0 24px}
+#hx-learn #lr-page{position:relative;width:min(900px,94vw);margin:0 auto;padding:clamp(34px,6vh,64px) clamp(14px,4vw,40px) 30px}
+#hx-learn #lr-txt{font-family:var(--serif);font-size:calc(clamp(23px,4.6vw,40px)*var(--lrz,1));line-height:var(--hxlh,2.55);text-align:justify;text-align-last:center;position:relative;z-index:2}
+#hx-learn #lr-txt p{margin:0 0 .2em}
+#hx-learn #lr-txt .w{position:relative;cursor:pointer;transition:opacity .45s,color .45s,text-shadow .45s;border-radius:8px}
+#hx-learn #lr-txt .w.read{opacity:.5}
+#hx-learn #lr-txt .w.now{color:#fffaf0;text-shadow:0 0 14px #ffe2a088}
+#hx-learn #lr-txt .w.has::after{content:'';position:absolute;left:50%;top:.15em;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot,#ffd27a);box-shadow:0 0 8px var(--dot,#ffd27a);opacity:.75;transition:opacity .3s}
+#hx-learn #lr-txt .w.read.has::after,#hx-learn #lr-txt .w.now.has::after{opacity:0}
+#hx-learn .prelude{font-size:.82em;color:#d8cba8}
+#hx-learn /* הסמן */
+#lr-cur{position:absolute;z-index:1;border-radius:12px;pointer-events:none;background:linear-gradient(180deg,#ffe3a01f,#ffe3a00a);box-shadow:0 0 0 1px #ffe3a066,0 0 26px #ffd47a33,inset 0 0 18px #ffe3a01a}
+#hx-learn #lr-cue{position:absolute;z-index:4;transform:translate(-50%,0);font:700 12px var(--ui);color:#10302a;background:#9ff0c6;border-radius:10px;padding:3px 9px;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 4px 14px #0007}
+#hx-learn #lr-cue:before{content:attr(data-ico);margin-inline-end:4px}
+#hx-learn /* כוונה ליד המילה */
+#lr-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#hx-learn #lr-kl{position:absolute;inset:0;pointer-events:none;z-index:4}
+#hx-learn .kv{position:absolute;font-family:var(--serif);font-weight:900;white-space:nowrap;will-change:transform,opacity,filter;letter-spacing:.01em;text-align:center}
+#hx-learn .kv small{display:block;font:600 10.5px var(--ui);letter-spacing:.12em;opacity:.75;margin-bottom:2px}
+#hx-learn .thread{position:absolute;width:1.5px;pointer-events:none;transform-origin:50% 100%}
+#hx-learn .ring{position:absolute;border-radius:50%;pointer-events:none;z-index:3;border:2px solid #5ef2a6}
+#hx-learn /* כרטיס הלימוד */
+#lr-card{width:min(900px,94vw);margin:0 auto 8px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;padding:12px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 14px 40px #0008;min-height:112px}
+#hx-learn.pray #lr-card{display:none}
+#hx-learn #lr-cw{font:700 clamp(28px,6vw,44px)/1.1 var(--serif);color:#fff6dc;text-align:center;min-width:3.2em}
+#hx-learn #lr-cw small{display:block;font:600 11px var(--ui);color:#9fc0b8;letter-spacing:.1em;margin-top:6px}
+#hx-learn #lr-cb{display:grid;gap:5px;font-size:14.5px;line-height:1.5}
+#hx-learn #lr-cb .r{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline}
+#hx-learn #lr-cb .t{font:700 11px var(--ui);letter-spacing:.08em;border-radius:7px;padding:2px 0;text-align:center}
+#hx-learn .t.p{background:#cfe6ff22;color:#cfe6ff}
+#hx-learn .t.k{background:#ffd27a22;color:#ffd27a}
+#hx-learn .t.s{background:#ffffff10;color:#9fb9ae}
+#hx-learn #lr-cb .src{font-size:12.5px;color:#a9bfb6}
+#hx-learn #lr-cb .lvl{font:600 11px var(--ui);color:#c9b6ff}
+#hx-learn /* פקדים */
+#lr-bar{width:min(900px,94vw);margin:0 auto;padding:4px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+#hx-learn #lr-prog{position:relative;height:16px;display:flex;align-items:center;gap:2px;direction:rtl;cursor:pointer}
+#hx-learn #lr-prog span{flex:1;height:4px;border-radius:2px;background:#ffffff1c;position:relative;transition:background .3s}
+#hx-learn #lr-prog span.done{background:#f2cf8699}
+#hx-learn #lr-prog span.on{background:#fff3cf;box-shadow:0 0 8px #f2cf86}
+#hx-learn #lr-prog span.k::after{content:'';position:absolute;left:50%;top:-5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot,#ffd27a)}
+#hx-learn #lr-ctl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#hx-learn #lr-ctl button.r{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#0b2b26;color:#fff1cf;font-size:18px;cursor:pointer}
+#hx-learn #lr-ctl #lr-play{width:58px;height:58px;background:linear-gradient(115deg,#c18c40,#ffeab5 50%,#dcae63);color:#10302a;border:0;font-size:22px;box-shadow:0 8px 22px #0007}
+#hx-learn #lr-ctl label{font:13px var(--ui);color:#b9cdc4;display:flex;align-items:center;gap:6px}
+#hx-learn #lr-ctl input[type=range]{width:110px;accent-color:#f2cf86}
+#hx-learn #lr-wpm{min-width:5.5em;color:#ffe1a2}
+#hx-learn .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:560px){#hx-learn #lr-txt{line-height:3.2}
+#hx-learn .kv small{display:none}
+#hx-learn #lr-card{grid-template-columns:1fr;text-align:center}
+#hx-learn #lr-cb .r{text-align:right}
+#hx-learn header h1{font-size:13px}}
+
+@media(prefers-reduced-motion:reduce){#hx-learn #lr-scroller{scroll-behavior:auto}}
+
+
+#hx-learn .lr-ai{opacity:.38;font-size:14px;transition:opacity .2s}#hx-learn .lr-ai:hover,#hx-learn .lr-ai:focus-visible{opacity:1}
+#hx-learn #lr-aip{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:min(560px,94vw);max-height:62vh;overflow:auto;padding:12px 14px;border-radius:16px;background:#0a231f;border:1px solid #e6c27a66;box-shadow:0 18px 50px #000a;display:grid;gap:8px;z-index:9}
+#hx-learn #lr-aip[hidden]{display:none}
+#hx-learn #lr-aip input,#hx-learn #lr-aip textarea{font:15px var(--ui);padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#ffffff12;color:#f4efe0;width:100%}
+#hx-learn #lr-aip textarea{min-height:56px;resize:vertical}
+#hx-learn #lr-aip .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#hx-learn #lr-aip button{font:600 13px var(--ui);padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;color:#e9f0ec;cursor:pointer}
+#hx-learn #lr-aip button.go{background:linear-gradient(115deg,#c9964a,#ffe6aa);color:#12302a;border:0}
+#hx-learn #lr-aip small{color:#a9c2b8;font:12.5px var(--ui)}
+#hx-learn #lr-aip .log{min-height:1.2em;color:#ffe1a2;font:13px var(--ui)}
+body.hx-learn-on{overflow:hidden}
+@media(max-width:600px){#hx-learn header h1{display:none}#hx-learn header{justify-content:center;flex-wrap:wrap}}

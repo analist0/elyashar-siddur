@@ -58,5 +58,5 @@ sub('<title>','''<meta name="description" content="סידור כוונות מה�
 <title>''')
 
 # ---- השכבה עצמה ----
-js=''.join('\n/* ---- %s ---- */\n'%f+rd(f) for f in ['base.js','covers.js','fx.js','kavana.js','forms.js','home.js','prayer.js','my.js','studio.js','keep.js','boot.js'])
-sub('</html>','<style>\n'+rd('hx.css')+'\n</style>\n'+rd('markup.html')+'\n<script>\n'+js+'\n</script>\n</html>')
+js=''.join('\n/* ---- %s ---- */\n'%f+rd(f) for f in ['base.js','covers.js','fx.js','kavana.js','forms.js','home.js','prayer.js','my.js','typo.js','learn.js','ai.js','studio.js','keep.js','boot.js'])
+sub('</html>','<style>\n'+rd('hx.css')+'\n'+rd('typo.css')+'\n'+rd('learn.css')+'\n</style>\n'+rd('markup.html').replace('/*GSAP*/',rd('vendor/gsap.min.js'))+'\n<script>\n'+js+'\n</script>\n</html>')

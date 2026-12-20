@@ -70,6 +70,7 @@ function toc(){
  const dlg=$id('hx-toc'),list=$id('hx-toc-list'),q=$id('hx-toc-q')
  const short=$id('hx-toc-short');short.replaceChildren(
   el('button',{type:'button',text:'ישר לעמידה',onclick:()=>{dlg.close();open(78)}}),
+  el('button',{type:'button',text:'ללמוד לכוון · ברכת אבות',onclick:()=>{dlg.close();leave();HX.learn.open(78,0)}}),
   el('button',{type:'button',text:'מודה אני',onclick:()=>{dlg.close();open(1)}}),
   el('button',{type:'button',text:'שלושת האבות',onclick:()=>{dlg.close();open(78,Math.max(0,data[78][1].split(/\s+/).findIndex(w=>bareHX(w)==='אברהם')))}}))
  const draw=()=>{

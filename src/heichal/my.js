@@ -66,12 +66,27 @@ function keepSec(){
   el('button',{type:'button',text:'סנכרון בין מכשירים',onclick:()=>{dlg.close();HX.keep.syncDialog()}})),
   el('p',{class:'hx-note',id:'hx-keep-state',text:HX.keep.state()})]
 }
+function typeSec(){
+ const T=HX.typo,sample=el('div',{class:'hx-sample',text:'אֱלֹהֵי אַבְרָהָם, אֱלֹהֵי יִצְחָק, וֵאלֹהֵי יַעֲקֹב'})
+ const range=(min,max,step,val,on)=>{const r=el('input',{type:'range',min,max,step,value:val});r.oninput=()=>on(+r.value);return r}
+ const curSize=+($id('fontA').value)||0,curInt=+($id('fontB').value)||18
+ const sizeOut=el('small',{text:curSize?curSize+'px':'לפי המסך'}),intOut=el('small',{text:curInt+'px'}),lrOut=el('small',{text:Math.round((HX.cfg.lrz||1)*100)+'%'})
+ const size=range(20,56,2,curSize||30,v=>{T.setSel('fontA',v);sizeOut.textContent=v+'px'})
+ const reset=el('button',{type:'button',class:'hx-link',text:'גודל לפי המסך',onclick:()=>{T.setSel('fontA','0');sizeOut.textContent='לפי המסך'}})
+ return [el('p',{class:'hx-note',text:'הגופנים כלולים באתר ועובדים גם בלי רשת, ומציגים ניקוד. הבחירה חלה על הנוסח, ועל קורא ״ללמוד לכוון״.'}),sample,
+  row('גופן',sel(T.FONTS.map(f=>[f.id,f.name]),HX.cfg.font||'',v=>{HX.set('font',v);T.apply()})),
+  row('גודל כתב התפילה',el('span',{class:'hx-inl'},size,sizeOut)),reset,
+  row('גודל כתב הכוונה',el('span',{class:'hx-inl'},range(18,40,1,curInt,v=>{T.setSel('fontB',v);intOut.textContent=v+'px'}),intOut)),
+  row('מרווח שורות',sel(T.LH,HX.cfg.lh||'',v=>{HX.set('lh',v);T.apply()})),
+  row('גודל כתב בקורא ״ללמוד לכוון״',el('span',{class:'hx-inl'},range(70,180,10,Math.round((HX.cfg.lrz||1)*100),v=>{HX.set('lrz',v/100);lrOut.textContent=v+'%'}),lrOut))]
+}
 function open(focus){
  dlg=$id('hx-my');const body=$id('hx-my-body')
  const forms=el('div',{class:'hx-forms'});HX.forms.cards(forms)
  body.replaceChildren(
   section('cover','כריכה',...gallery()),
   section('form','צורת קריאה',el('p',{class:'hx-note',text:'תבנית היא רק נקודת התחלה. גודל כתב, מרווח וניגודיות ששיניתם נשמרים גם כשמחליפים תבנית.'}),forms),
+  section('type','כתב וגופנים',...typeSec()),
   section('kav','כוונות',...kavanot()),
   section('prayer','תפילה',...prayerSec()),
   section('view','תצוגה ונגישות',...viewSec()),

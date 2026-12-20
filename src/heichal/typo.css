@@ -1,0 +1,20 @@
+@font-face{font-family:"HX Frank";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/frank-ruhl-libre-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Frank";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/frank-ruhl-libre-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX David";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/david-libre-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX David";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/david-libre-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Miriam";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/miriam-libre-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Miriam";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/miriam-libre-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Noto";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/noto-serif-hebrew-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Noto";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/noto-serif-hebrew-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Alef";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/alef-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Alef";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/alef-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Assistant";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/assistant-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Assistant";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/assistant-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Heebo";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/heebo-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Heebo";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/heebo-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Rubik";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-hebrew-400-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"HX Rubik";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/rubik-hebrew-700-normal.woff2) format("woff2");unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+body.hx-fontx strong,body.hx-fontx h1,body.hx-fontx h2,body.hx-fontx article,body.hx-fontx #quote,body.hx-fontx #titleText{font-family:var(--hxfont)!important}
+body.hx-lhx article{line-height:var(--hxlh)!important}
+.hx-sample{margin:6px 0 2px;padding:10px 14px;border-radius:12px;background:#ffffff0d;border:1px solid #e6c27a33;text-align:center;font-family:var(--hxfont,'Noto Serif Hebrew',serif);font-size:calc(var(--size,26px)*.9);line-height:1.8}
+.hx-inl{display:flex;gap:8px;align-items:center}.hx-inl input{max-width:34vw}

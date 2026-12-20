@@ -43,6 +43,7 @@ HX.home.bar()
  auto.onchange=()=>{HX.set('autoSeason',auto.checked);if(auto.checked)HX.prayer.season();sync()};sync()
  $id('amDialog').querySelector('p').textContent='ברירת המחדל לפי התאריך העברי. אפשר לבחור ידנית. אין כאן חזרת הש״ץ או תוספות לימים מיוחדים.'
  $id('startAm').addEventListener('click',()=>{if(HX.cfg.autoSeason)HX.prayer.season();HX.home.leave();HX.mode.apply()},true)}
+HX.typo.init();HX.learn.bind();HX.ai?.init()
 HX.forms.set(HX.cfg.form)
 HX.mode.set(HX.cfg.mode==='create'?'prayer':HX.cfg.mode)
 if(HX.cfg.autoSeason)HX.prayer.season()
