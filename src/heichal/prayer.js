@@ -9,7 +9,7 @@ function poke(){
  if(reading()&&!document.querySelector('dialog[open]'))idle=setTimeout(()=>{if(reading()&&!document.querySelector('dialog[open]')&&!document.querySelector(':focus-visible:is(input,select,textarea)'))calm(true)},HX.cfg.calm*1000)
 }
 // נגיעה אחת מחזירה את הפקדים, ולא מפעילה את מה שמתחתיה
-addEventListener('pointerdown',e=>{if(document.body.classList.contains('hx-calm')&&!e.target.closest('#hx-hit')){swallow=true;poke()}else poke()},true)
+addEventListener('pointerdown',e=>{if(document.body.classList.contains('hx-calm')&&!e.target.closest('#hx-hit,#hx-learn')){swallow=true;poke()}else poke()},true)
 addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault();e.stopPropagation()}},true)
 addEventListener('keydown',()=>poke(),true)
 // המסך לא נכבה כל עוד התפילה פתוחה

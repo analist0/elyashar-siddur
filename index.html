@@ -5518,6 +5518,8 @@ body.hx-learn-on{overflow:hidden}
 #hx-learn[data-look=sky]{--night:#03040f;--bgA:#7fe3ff2e;--bgB:#171d4a;--paper:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 30%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 72%,#fffa,transparent),radial-gradient(1px 1px at 88% 80%,#fff7,transparent),radial-gradient(1px 1px at 22% 88%,#fff7,transparent),linear-gradient(180deg,#171d4a,#0a0e28);--edge:linear-gradient(135deg,#7fe3ff,#b79bff 35%,#ff9ad5 60%,#7fe3ff);--gold:#b7c4ff;--gold2:#fff;--t1:#ffffff;--t2:#b9c4ff;--parch:#eaeeff;--dim:#8f9acb;--line:#b7c4ff38}
 #hx-learn .lr-x.lr-look{font-size:16px}
 
+#hx-learn #lr-page{margin-bottom:0}#hx-learn #lr-scroller{padding-bottom:12px}
+
 </style>
 <dialog id=hx-toc class=hx-sheet aria-labelledby=hx-toc-h><section><h2 id=hx-toc-h>התחלת תפילה</h2><button type=button class=hx-close onclick="this.closest('dialog').close()">סגירה</button></section>
 <input type=search id=hx-toc-q placeholder="חיפוש תפילה או מילה" aria-label="חיפוש בתוכן העניינים">
@@ -5544,13 +5546,14 @@ body.hx-learn-on{overflow:hidden}
 <header><h1 id=lr-h><b id=lr-title></b></h1>
 <div class=seg role=group aria-label="מצב"><button type=button id=lr-mLearn aria-pressed=true>לימוד</button><button type=button id=lr-mPray aria-pressed=false>תפילה</button></div>
 <div class=lr-tools><div class=lr-sz role=group aria-label="גודל כתב"><button type=button id=lr-sm aria-label="הקטנת כתב">א−</button><button type=button id=lr-bg aria-label="הגדלת כתב">א+</button></div>
+<button type=button class="lr-x" id=lr-toc title="תוכן עניינים" aria-label="תוכן עניינים">☰</button>
 <button type=button class="lr-x lr-look" id=lr-look title="מראה" aria-label="החלפת מראה">◐</button>
 <button type=button class="lr-x lr-ai" id=lr-ai title="עוזר כוונות" aria-label="עוזר כוונות">✦</button>
-<button type=button class=lr-x id=lr-close aria-label="סגירה">✕</button></div></header>
+<button type=button class=lr-x id=lr-close aria-label="למסך הראשי" title="למסך הראשי">⌂</button></div></header>
 <div id=lr-note></div>
 <div id=lr-aip hidden></div>
 <div id=lr-scroller><div id=lr-page><div id=lr-txt></div><div id=lr-cue aria-hidden=true></div><canvas id=lr-fx aria-hidden=true></canvas><div id=lr-kl aria-hidden=true></div></div></div>
-<section id=lr-card aria-live=polite><div id=lr-cw>—<small>בחרו מילה או לחצו ▶</small></div><div id=lr-cb><div class=r><span class="t p">פירוש</span><span>כל מילה עם נקודה פותחת כאן את הפירוש, הכוונה והמקור.</span></div></div></section>
+
 <div id=lr-bar><div id=lr-prog aria-label="התקדמות"></div><div id=lr-ctl><button type=button class=r id=lr-prev aria-label="מילה קודמת">→</button><button type=button class=r id=lr-play aria-label="הפעלה">▶</button><button type=button class=r id=lr-next aria-label="מילה הבאה">←</button><label>קצב <input type=range id=lr-speed min=40 max=220 step=5 value=90> <span id=lr-wpm></span></label></div></div>
 </div>
 
@@ -6354,7 +6357,7 @@ function poke(){
  if(reading()&&!document.querySelector('dialog[open]'))idle=setTimeout(()=>{if(reading()&&!document.querySelector('dialog[open]')&&!document.querySelector(':focus-visible:is(input,select,textarea)'))calm(true)},HX.cfg.calm*1000)
 }
 // נגיעה אחת מחזירה את הפקדים, ולא מפעילה את מה שמתחתיה
-addEventListener('pointerdown',e=>{if(document.body.classList.contains('hx-calm')&&!e.target.closest('#hx-hit')){swallow=true;poke()}else poke()},true)
+addEventListener('pointerdown',e=>{if(document.body.classList.contains('hx-calm')&&!e.target.closest('#hx-hit,#hx-learn')){swallow=true;poke()}else poke()},true)
 addEventListener('click',e=>{if(swallow){swallow=false;e.preventDefault();e.stopPropagation()}},true)
 addEventListener('keydown',()=>poke(),true)
 // המסך לא נכבה כל עוד התפילה פתוחה
@@ -6657,12 +6660,7 @@ function union(i){ // חסד וגבורה מתאחדים לתפארת
 }
 
 // ---------- כרטיס הלימוד ----------
-function card(i){const k=W[i].k,w=W[i].el.textContent.replace(/[,.:׃]/g,'')
- const rows=k?[['p','פירוש',k.p],k.k&&['k','כוונה',k.k],k.src&&['s','מקור',`<span class="src">${k.src}</span>`]].filter(Boolean):[['p','פירוש','מילה בלי כוונה מיוחדת. קוראים אותה בפירושה, ברצף.']]
- const lv=k?`<small>${k.cue?k.ico+' '+k.cue:LV[k.lv]}</small>`:''
- gsap.to(['#lr-cw','#lr-cb'],{opacity:0,y:4,duration:.12,onComplete:()=>{
-  $('#lr-cw').innerHTML=w+lv;$('#lr-cb').innerHTML=rows.map(([c,t,v])=>`<div class="r"><span class="t ${c}">${t}</span><span>${v}</span></div>`).join('')
-  gsap.to(['#lr-cw','#lr-cb'],{opacity:1,y:0,duration:.22})}})}
+function card(){}
 
 // ---------- מעבר למילה ----------
 function go(i,{fromUser}={}){
@@ -6752,10 +6750,10 @@ function applyEdits(edits){
 function resetEdits(){ovSet(state.p,{});restart()}
 function bind(){
  root=$id('hx-learn')
- $id('lr-close').onclick=close;$id('lr-look').onclick=nextLook
+ $id('lr-close').onclick=()=>{close();HX.home.show()};$id('lr-toc').onclick=()=>HX.home.toc();$id('lr-look').onclick=nextLook
  $id('lr-sm').onclick=()=>bump(-.1);$id('lr-bg').onclick=()=>bump(.1)
  $id('lr-ai').onclick=()=>{const b=$id('lr-aip');b.hidden=!b.hidden;if(!b.hidden)$id('lr-ai-say').focus()}
- root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!$id('lr-aip').hidden)$id('lr-aip').hidden=true;else close()}})
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!$id('lr-aip').hidden)$id('lr-aip').hidden=true;else{close();HX.home.show()}}})
  HX.ai?.mount({panel:$id('lr-aip'),words,apply:applyEdits,reset:resetEdits})
 }
 return {LOOKS,applyLook,open,close,bind,words,applyEdits,resetEdits,get isOpen(){return !!root&&!root.hidden}}

@@ -114,3 +114,5 @@ body.hx-learn-on{overflow:hidden}
 /* שמיים */
 #hx-learn[data-look=sky]{--night:#03040f;--bgA:#7fe3ff2e;--bgB:#171d4a;--paper:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 30%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 72%,#fffa,transparent),radial-gradient(1px 1px at 88% 80%,#fff7,transparent),radial-gradient(1px 1px at 22% 88%,#fff7,transparent),linear-gradient(180deg,#171d4a,#0a0e28);--edge:linear-gradient(135deg,#7fe3ff,#b79bff 35%,#ff9ad5 60%,#7fe3ff);--gold:#b7c4ff;--gold2:#fff;--t1:#ffffff;--t2:#b9c4ff;--parch:#eaeeff;--dim:#8f9acb;--line:#b7c4ff38}
 #hx-learn .lr-x.lr-look{font-size:16px}
+
+#hx-learn #lr-page{margin-bottom:0}#hx-learn #lr-scroller{padding-bottom:12px}

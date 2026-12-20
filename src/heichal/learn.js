@@ -148,12 +148,7 @@ function union(i){ // חסד וגבורה מתאחדים לתפארת
 }
 
 // ---------- כרטיס הלימוד ----------
-function card(i){const k=W[i].k,w=W[i].el.textContent.replace(/[,.:׃]/g,'')
- const rows=k?[['p','פירוש',k.p],k.k&&['k','כוונה',k.k],k.src&&['s','מקור',`<span class="src">${k.src}</span>`]].filter(Boolean):[['p','פירוש','מילה בלי כוונה מיוחדת. קוראים אותה בפירושה, ברצף.']]
- const lv=k?`<small>${k.cue?k.ico+' '+k.cue:LV[k.lv]}</small>`:''
- gsap.to(['#lr-cw','#lr-cb'],{opacity:0,y:4,duration:.12,onComplete:()=>{
-  $('#lr-cw').innerHTML=w+lv;$('#lr-cb').innerHTML=rows.map(([c,t,v])=>`<div class="r"><span class="t ${c}">${t}</span><span>${v}</span></div>`).join('')
-  gsap.to(['#lr-cw','#lr-cb'],{opacity:1,y:0,duration:.22})}})}
+function card(){}
 
 // ---------- מעבר למילה ----------
 function go(i,{fromUser}={}){
@@ -243,10 +238,10 @@ function applyEdits(edits){
 function resetEdits(){ovSet(state.p,{});restart()}
 function bind(){
  root=$id('hx-learn')
- $id('lr-close').onclick=close;$id('lr-look').onclick=nextLook
+ $id('lr-close').onclick=()=>{close();HX.home.show()};$id('lr-toc').onclick=()=>HX.home.toc();$id('lr-look').onclick=nextLook
  $id('lr-sm').onclick=()=>bump(-.1);$id('lr-bg').onclick=()=>bump(.1)
  $id('lr-ai').onclick=()=>{const b=$id('lr-aip');b.hidden=!b.hidden;if(!b.hidden)$id('lr-ai-say').focus()}
- root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!$id('lr-aip').hidden)$id('lr-aip').hidden=true;else close()}})
+ root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!$id('lr-aip').hidden)$id('lr-aip').hidden=true;else{close();HX.home.show()}}})
  HX.ai?.mount({panel:$id('lr-aip'),words,apply:applyEdits,reset:resetEdits})
 }
 return {LOOKS,applyLook,open,close,bind,words,applyEdits,resetEdits,get isOpen(){return !!root&&!root.hidden}}
