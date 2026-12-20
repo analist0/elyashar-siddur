@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>הדגמה · חסד וגבורה מתאחדים לתפארת</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&display=swap">
+<style>
+:root{--px:0;--py:0;--serif:"Frank Ruhl Libre","Noto Serif Hebrew","Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#020b0a;color:#f3e6c4;font-family:var(--serif)}
+body{background:radial-gradient(ellipse 90% 70% at 50% 42%,#0f3a32 0%,#06201b 45%,#020b0a 85%)}
+#scene{position:fixed;inset:0;display:grid;place-items:center;perspective:900px}
+#depth{text-align:center;padding:0 5vw;transform:translate3d(calc(var(--px)*-6px),calc(var(--py)*-4px),0);transition:transform .25s ease-out}
+.ctx{font-size:clamp(17px,3.2vw,26px);color:#cdbf9b;opacity:.55;margin:.6em 0;transition:filter .8s,opacity .8s}
+#line{font-size:clamp(18px,5.4vw,60px);font-weight:500;margin:.4em 0;line-height:1.5;white-space:nowrap}
+#line span{display:inline-block;transition:filter .7s,opacity .7s,text-shadow .7s,color .7s,transform .7s}
+.dim{filter:blur(2.2px);opacity:.32!important}
+.lit{transform:scale(1.06)}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5}
+#kav{position:fixed;inset:0;pointer-events:none;z-index:6;transform:translate3d(calc(var(--px)*12px),calc(var(--py)*9px),0);transition:transform .25s ease-out}
+.k{position:absolute;font-family:var(--serif);font-weight:900;white-space:nowrap;letter-spacing:.02em;will-change:transform,opacity,filter}
+.ring{position:fixed;border-radius:50%;pointer-events:none;z-index:4;border:2px solid #5ef2a6;box-shadow:0 0 30px #5ef2a6aa,inset 0 0 30px #5ef2a655}
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:10;padding:12px max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#020b0aee 30%);display:grid;gap:8px;justify-items:center}
+#bot{display:flex;gap:8px;width:min(760px,100%)}
+#bot input{flex:1;font:16px/1.4 system-ui,Arial;padding:12px 14px;border-radius:14px;border:1px solid #e6c27a55;background:#07221ecc;color:#fff3d6}
+#bot input::placeholder{color:#a9bdb4}
+button{font:600 15px system-ui,Arial;border-radius:14px;border:1px solid #e6c27a66;background:#0b2b26;color:#fff1cf;padding:10px 16px;cursor:pointer}
+button.gold{background:linear-gradient(115deg,#c18c40,#ffeab5 50%,#dcae63);color:#10302a;border:0}
+#row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;font:13px system-ui,Arial;color:#b9cdc4}
+#log{font:13px/1.5 system-ui,Arial;color:#d9e8e0;min-height:1.5em;text-align:center;max-width:760px}
+#log b{color:#ffe1a2}
+.chip{display:inline-block;border-radius:10px;padding:1px 8px;margin:1px 2px;background:#ffffff12;border:1px solid #ffffff22}
+.chip i{display:inline-block;width:.8em;height:.8em;border-radius:50%;vertical-align:-1px;margin-inline-end:4px}
+.ex{background:none;border:1px dashed #e6c27a55;font:12.5px system-ui,Arial;padding:5px 10px;color:#e9d8ad}
+#title{position:fixed;top:14px;left:0;right:0;text-align:center;z-index:9;font:13px system-ui,Arial;color:#9fb9ae;letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){#depth,#kav{transition:none}}
+</style>
+</head>
+<body>
+<div id="title">הדגמה · סידור כוונות אלישר · ברכת אבות</div>
+<div id="scene">
+ <div id="depth">
+  <p class="ctx">בָּרוּךְ אַתָּה ה׳, אֱלֹהֵינוּ וֵאלֹהֵי אֲבוֹתֵינוּ,</p>
+  <p id="line"><span>אֱלֹהֵי</span> <span data-n="avraham">אַבְרָהָם,</span> <span>אֱלֹהֵי</span> <span data-n="yitzchak">יִצְחָק,</span> <span>וֵאלֹהֵי</span> <span data-n="yaakov">יַעֲקֹב.</span></p>
+  <p class="ctx">הָאֵל הַגָּדוֹל הַגִּבּוֹר וְהַנּוֹרָא, אֵל עֶלְיוֹן</p>
+ </div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div id="kav" aria-live="polite"></div>
+<div id="ui">
+ <div id="log">כתבו לבוט מה לעשות בכל מילה, או לחצו ״הפעלה״.</div>
+ <form id="bot" autocomplete="off">
+  <input id="say" aria-label="פקודה לבוט" placeholder="למשל: אברהם חסד לבן גדול, יצחק גבורה אדום בינוני, יעקב תפארת איחוד">
+  <button class="gold" type="submit">בצע</button>
+ </form>
+ <div id="row">
+  <button type="button" id="play">▶ הפעלה</button>
+  <label>מהירות <input id="speed" type="range" min="0.4" max="1.8" step="0.1" value="1"></label>
+  <button type="button" class="ex" data-ex="אברהם חסד לבן גדול; יצחק גבורה אדום בינוני; יעקב תפארת ירוק איחוד">הדוגמה שלך</button>
+  <button type="button" class="ex" data-ex="אברהם אהבה זהב ענק; יצחק יראה תכלת קטן; יעקב אמת סגול איחוד">אהבה ויראה מתאחדות לאמת</button>
+ </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+'use strict'
+// ---------- הגדרה: מה כל מילה מקבלת. הבוט כותב לכאן ----------
+const COLORS={'לבן':'#fffdf2','אדום':'#ff5a5f','ירוק':'#5ef2a6','זהב':'#ffd27a','צהוב':'#ffe27a','תכלת':'#8fd8ff','כחול':'#6fa8ff','סגול':'#c9a2ff','ורוד':'#ff9ad5','כתום':'#ffad5c'}
+const SIZES={'ענק':2.3,'גדול':1.9,'בינוני':1.35,'רגיל':1.35,'קטן':1}
+const NAMES={'אברהם':'avraham','יצחק':'yitzchak','יעקב':'yaakov'}
+const SEF=['חסד','גבורה','תפארת','נצח','הוד','יסוד','מלכות','חכמה','בינה','דעת','כתר','אהבה','יראה','אמת','רחמים','דין']
+let cfg={
+ avraham:{text:'חסד',color:COLORS['לבן'],size:SIZES['גדול']},
+ yitzchak:{text:'גבורה',color:COLORS['אדום'],size:SIZES['בינוני']},
+ yaakov:{text:'תפארת',color:COLORS['ירוק'],size:SIZES['בינוני'],fx:'union'}
+}
+const $=s=>document.querySelector(s)
+const word=n=>document.querySelector(`[data-n="${n}"]`)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// ---------- שכבת החלקיקים ----------
+const cv=$('#fx'),cx=cv.getContext('2d')
+let W,H,DPR
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0)}
+resize();addEventListener('resize',resize)
+const P=[] // {x,y,vx,vy,life,max,r,c:[r,g,b],mode,...}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+const rnd=(a,b)=>a+Math.random()*(b-a)
+const center=el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}}
+let flashes=[]
+
+// דגימת אותיות הכוונה לנקודות, כדי שהטקסט עצמו יתפרק לאור
+function sample(text,fontPx,color){
+ const c=document.createElement('canvas'),g=c.getContext('2d'),f=`900 ${fontPx}px ${getComputedStyle(document.body).fontFamily}`
+ g.font=f;const w=Math.ceil(g.measureText(text).width)+8,h=Math.ceil(fontPx*1.5)
+ c.width=w;c.height=h;g.font=f;g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(text,w/2,h/2)
+ const d=g.getImageData(0,0,w,h).data,pts=[],step=Math.max(2,Math.round(fontPx/26))
+ for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step)if(d[(y*w+x)*4+3]>140)pts.push([x-w/2,y-h/2])
+ return pts
+}
+
+function tick(dt){
+ cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter'
+ for(const f of flashes){f.t+=dt;const a=Math.max(0,1-f.t/f.d),g=cx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*(0.6+f.t/f.d))
+  g.addColorStop(0,`rgba(${f.c},${.55*a})`);g.addColorStop(1,`rgba(${f.c},0)`);cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+ flashes=flashes.filter(f=>f.t<f.d)
+ for(let i=P.length-1;i>=0;i--){
+  const p=P[i];p.life+=dt
+  if(p.mode==='drift'){p.vx*=.985;p.vy=p.vy*.985-6*dt;p.x+=p.vx*dt+Math.sin(p.life*3+p.ph)*.25;p.y+=p.vy*dt}
+  else if(p.mode==='hover'){p.a+=dt*p.w;p.x=p.ax+Math.cos(p.a)*p.rad+Math.sin(p.life*2+p.ph)*3;p.y=p.ay+Math.sin(p.a)*p.rad*.45}
+  else if(p.mode==='stream'){p.t=Math.min(1,p.t+dt/p.dur);const t=gsap.parseEase('power2.inOut')(p.t),q=1-t
+   p.x=q*q*q*p.p0[0]+3*q*q*t*p.c1[0]+3*q*t*t*p.c2[0]+t*t*t*p.p3[0]
+   p.y=q*q*q*p.p0[1]+3*q*q*t*p.c1[1]+3*q*t*t*p.c2[1]+t*t*t*p.p3[1]
+   {const env=Math.sin(Math.PI*t)*22,w=Math.sin(t*Math.PI*5+p.side*Math.PI/2+p.ph*.15) // שני הזרמים נשזרים זה בזה
+    p.y+=w*env;p.x+=Math.cos(t*Math.PI*5+p.side*Math.PI/2)*env*.5}
+   p.c=mix(p.c0,p.cT,Math.max(0,p.t-.7)/.3)
+   if(p.t>=1){p.mode='swirl';p.a=p.a0;p.rad=p.R;p.cx=p.tc[0];p.cy=p.tc[1];p.rmin=p.R*.55}}
+  else if(p.mode==='swirl'){p.a+=dt*(2.2+40/(p.rad+8));p.rad=Math.max(p.rmin,p.rad*(1-dt*1.2));p.x=p.cx+Math.cos(p.a)*p.rad;p.y=p.cy+Math.sin(p.a)*p.rad*.5;p.c=mix(p.c,p.cT,Math.min(1,dt*4))}
+  const k=p.max?Math.max(0,1-p.life/p.max):1
+  if(p.max&&p.life>=p.max){P.splice(i,1);continue}
+  const r=p.r*(p.mode==='drift'?1:1.1)
+  const al=p.mode==='swirl'?.55:.85
+  cx.fillStyle=`rgba(${p.c[0]|0},${p.c[1]|0},${p.c[2]|0},${al*k})`
+  cx.beginPath();cx.arc(p.x,p.y,r,0,6.283);cx.fill()
+  cx.fillStyle=`rgba(${p.c[0]|0},${p.c[1]|0},${p.c[2]|0},${.12*k})`
+  cx.beginPath();cx.arc(p.x,p.y,r*4,0,6.283);cx.fill()
+ }
+ cx.globalCompositeOperation='source-over'
+}
+gsap.ticker.add((t,d)=>tick(Math.min(.05,d/1000)*gsap.globalTimeline.timeScale()))
+
+// ---------- עומק: כל מה שמסביב למילה הפעילה נסוג אחורה ----------
+function focus(n){
+ for(const s of document.querySelectorAll('#line span'))s.classList.toggle('dim',!!n&&s.dataset.n!==n)
+ for(const p of document.querySelectorAll('.ctx'))p.classList.toggle('dim',!!n)
+}
+function light(n,color){const w=word(n);w.classList.add('lit');w.style.color=color;w.style.textShadow=`0 0 18px ${color}cc,0 0 42px ${color}66`}
+
+// ---------- פריחה: הכוונה יוצאת מהמילה, גדלה, עולה ונעלמת לאור ----------
+function bloom(n,{keep=true}={}){
+ const c=cfg[n],w=word(n),o=center(w),base=Math.min(40,W/13),fs=base*c.size
+ const el=document.createElement('div');el.className='k';el.textContent=c.text;el.style.color=c.color
+ el.style.fontSize=fs+'px';el.style.left=o.x+'px';el.style.top=o.y+'px'
+ el.style.textShadow=`0 0 14px ${c.color},0 0 36px ${c.color}aa,0 0 80px ${c.color}55`
+ $('#kav').append(el)
+ const rise=Math.min(130,H*.16) // כמה סנטימטרים מעל המילה
+ const tl=gsap.timeline()
+ tl.call(()=>{focus(n);light(n,c.color)})
+  .fromTo(el,{xPercent:-50,yPercent:-50,y:0,scale:.35,opacity:0,filter:'blur(10px)'},{y:-rise*.55,scale:1,opacity:1,filter:'blur(0px)',duration:1.1,ease:'expo.out'})
+  .to(el,{y:-rise,duration:1.2,ease:'sine.inOut'})
+  .call(()=>{ // התפרקות לחלקיקים
+   const r=el.getBoundingClientRect(),m={x:r.left+r.width/2,y:r.top+r.height/2},col=rgb(c.color)
+   if(!reduced)for(const [dx,dy] of sample(c.text,fs,c.color)){
+    const hold=keep&&Math.random()<.42
+    P.push(hold?{x:m.x+dx,y:m.y+dy,vx:0,vy:0,life:0,r:rnd(1,1.9),c:col,mode:'hover',n,ax:o.x+rnd(-o.w*.4,o.w*.4),ay:o.y-rise*.55+rnd(-10,10),a:rnd(0,6.28),rad:rnd(6,o.w*.45),w:rnd(.6,1.4)*(Math.random()<.5?-1:1),ph:rnd(0,9)}
+     :{x:m.x+dx,y:m.y+dy,vx:dx*rnd(.6,1.6)+rnd(-20,20),vy:rnd(-60,-10)+dy*.5,life:0,max:rnd(1.2,2.4),r:rnd(.8,1.8),c:col,mode:'drift',ph:rnd(0,9)})
+   }
+   flashes.push({x:m.x,y:m.y,r:r.width*.9,d:.7,t:0,c:col.join(',')})
+  })
+  .to(el,{opacity:0,scale:1.25,filter:'blur(6px)',duration:.35,ease:'power2.out',onComplete:()=>el.remove()},'<')
+ return tl
+}
+
+// ---------- איחוד: זרמי חסד וגבורה נפגשים ביעקב ונעשים תפארת ----------
+function union(n){
+ const tgt=center(word(n)),cT=rgb(cfg[n].color),tl=gsap.timeline()
+ tl.call(()=>{focus(n)
+  for(const p of P)if(p.mode==='hover'){
+   const s=center(word(p.n)),side=p.n==='avraham'?1:-1,lift=Math.min(170,H*.22)
+   {const q={a0:rnd(0,6.283),R:rnd(.5,.85)*Math.max(tgt.w,110)};Object.assign(p,{mode:'stream',side,t:0,dur:rnd(1.85,2.05),p0:[p.x,p.y],c1:[p.x-20,p.y-lift*(side>0?1.1:.7)],c2:[tgt.x+60,tgt.y-lift*.85],a0:q.a0,R:q.R,tc:[tgt.x,tgt.y-tgt.h*.1],p3:[tgt.x+Math.cos(q.a0)*q.R,tgt.y-tgt.h*.1+Math.sin(q.a0)*q.R*.5],c0:p.c,cT})}
+  }})
+  .to({},{duration:2.6}) // הזרמים טסים ומסתחררים
+  .call(()=>{ // הבזק האיחוד
+   flashes.push({x:tgt.x,y:tgt.y,r:Math.max(W,H)*.35,d:1.2,t:0,c:cT.join(',')})
+   for(const p of P)if(p.mode==='swirl'){const a=rnd(0,6.28),s=rnd(60,260);Object.assign(p,{mode:'drift',vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,life:0,max:rnd(1,2.2),c:cT})}
+   const ring=document.createElement('div');ring.className='ring';const R=tgt.w*.9
+   Object.assign(ring.style,{left:tgt.x-R+'px',top:tgt.y-R*.6+'px',width:R*2+'px',height:R*1.2+'px',borderColor:cfg[n].color})
+   document.body.append(ring)
+   gsap.fromTo(ring,{scale:.2,opacity:1},{scale:2.4,opacity:0,duration:1.4,ease:'expo.out',onComplete:()=>ring.remove()})
+  })
+  .add(bloom(n,{keep:false}),'-=0.1')
+ return tl
+}
+
+// ---------- הרצה ----------
+let run=null
+function play(){
+ run?.kill();P.length=0;flashes=[];$('#kav').replaceChildren()
+ for(const s of document.querySelectorAll('#line span')){s.classList.remove('lit','dim');s.style.color='';s.style.textShadow=''}
+ focus(null)
+ run=gsap.timeline()
+ for(const n of ['avraham','yitzchak','yaakov']){
+  if(cfg[n].fx==='union')run.add(union(n),'+=0.3')
+  else run.add(bloom(n),'+=0.25')
+ }
+ run.call(()=>focus(null),null,'+=1.4')
+}
+$('#play').onclick=play
+$('#speed').oninput=e=>gsap.globalTimeline.timeScale(+e.target.value)
+
+// ---------- הבוט: משפט רגיל → הגדרה. פקודות פשוטות מפוענחות כאן, בלי רשת ----------
+function parse(say){
+ const out={},notes=[]
+ for(const seg of say.split(/[;\n׃.]+|,(?=\s*(?:ב?מילה\s+)?(?:אברהם|יצחק|יעקב))/)){
+  const ws=seg.replace(/[,״"']/g,' ').split(/\s+/).filter(Boolean)
+  const norm=w=>NAMES[w]?w:w.replace(/^[בו]/,''),nameW=ws.find(w=>NAMES[norm(w)]);if(!nameW)continue
+  const n=NAMES[norm(nameW)],d={}
+  const rest=[]
+  for(let w of ws){const b=w.replace(/^ו/,'')
+   if(w===nameW||/^(ב?מילה|הכוונה|כוונה|צבע|בצבע|גודל|בגודל|אפקט|עם|של|ש|על|את|ה)$/.test(b))continue
+   if(COLORS[b])d.color=COLORS[b]
+   else if(SIZES[b])d.size=SIZES[b]
+   else if(/^(איחוד|מאחד|מאחדים|מתאחד|מתאחדים|מתאחדות|לאחד|ייחוד)/.test(b))d.fx='union'
+   else rest.push(b)}
+  const s=rest.find(w=>SEF.includes(w))||rest.slice(0,2).join(' ')
+  if(s)d.text=s
+  out[n]=d
+ }
+ return out
+}
+function chips(){
+ const name={avraham:'אברהם',yitzchak:'יצחק',yaakov:'יעקב'}
+ return Object.entries(cfg).map(([n,c])=>`<span class="chip"><i style="background:${c.color}"></i><b>${name[n]}</b> → ${c.text} · ${Object.keys(SIZES).find(k=>SIZES[k]===c.size)||''}${c.fx==='union'?' · איחוד':''}</span>`).join(' ')
+}
+$('#bot').onsubmit=e=>{e.preventDefault()
+ const say=$('#say').value.trim();if(!say)return play()
+ const got=parse(say)
+ if(!Object.keys(got).length){$('#log').innerHTML='לא זיהיתי שם מהשלושה (אברהם, יצחק, יעקב). משפטים מורכבים יותר יעברו בהמשך לבינה המלאכותית.';return}
+ for(const [n,d] of Object.entries(got))cfg[n]={...cfg[n],...d}
+ $('#log').innerHTML='הבנתי: '+chips();play()
+}
+for(const b of document.querySelectorAll('.ex'))b.onclick=()=>{$('#say').value=b.dataset.ex;$('#bot').requestSubmit()}
+
+// ---------- עומק בתנועה: עכבר או הטיית הטלפון ----------
+const setP=(x,y)=>{document.documentElement.style.setProperty('--px',x.toFixed(3));document.documentElement.style.setProperty('--py',y.toFixed(3))}
+addEventListener('pointermove',e=>setP(e.clientX/W*2-1,e.clientY/H*2-1))
+addEventListener('deviceorientation',e=>{if(e.gamma!=null)setP(Math.max(-1,Math.min(1,e.gamma/25)),Math.max(-1,Math.min(1,(e.beta-45)/25)))})
+
+$('#log').innerHTML='ברירת מחדל: '+chips()
+document.fonts.ready.then(()=>setTimeout(play,500))
+</script>
+</body>
+</html>
