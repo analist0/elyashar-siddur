@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ללמוד לכוון · ברכת אבות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&display=swap">
+<style>
+:root{--serif:"Frank Ruhl Libre","Noto Serif Hebrew","Times New Roman",serif;--ui:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--gold:#f2cf86;--ink:#f6ecd4;--glass:#0c2a25cc;--line:#e6c27a33}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020b0a;color:var(--ink)}
+body{display:flex;flex-direction:column;overflow:hidden;font-family:var(--ui);
+ background:radial-gradient(ellipse 70% 50% at 70% 0%,#12463b55,transparent 70%),radial-gradient(ellipse 80% 60% at 20% 100%,#1b2f5a33,transparent 70%),radial-gradient(ellipse 100% 80% at 50% 40%,#0b2c26,#03110f 75%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 4px}
+header h1{margin:0;font:600 15px var(--ui);color:#cfe0d5;letter-spacing:.03em}
+header h1 b{color:var(--gold);font-weight:700}
+.seg{display:flex;background:#ffffff0d;border:1px solid var(--line);border-radius:22px;padding:3px}
+.seg button{border:0;background:none;color:#d6e4dc;font:600 13px var(--ui);padding:7px 13px;border-radius:18px;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(115deg,#c9964a,#ffe6aa);color:#12302a}
+#note{margin:2px 16px 0;font-size:12.5px;color:#a9c2b8;text-align:center}
+#note b{color:#ffe1a2;font-weight:600}
+#scroller{flex:1;overflow:auto;scroll-behavior:smooth;padding:8px 0 24px}
+#page{position:relative;width:min(900px,94vw);margin:0 auto;padding:clamp(34px,6vh,64px) clamp(14px,4vw,40px) 30px}
+#txt{font-family:var(--serif);font-size:clamp(23px,4.6vw,40px);line-height:2.55;text-align:justify;text-align-last:center;position:relative;z-index:2}
+#txt p{margin:0 0 .2em}
+#txt .w{position:relative;cursor:pointer;transition:opacity .45s,color .45s,text-shadow .45s;border-radius:8px}
+#txt .w.read{opacity:.5}
+#txt .w.now{color:#fffaf0;text-shadow:0 0 14px #ffe2a088}
+#txt .w.has::after{content:'';position:absolute;left:50%;top:.15em;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot,#ffd27a);box-shadow:0 0 8px var(--dot,#ffd27a);opacity:.75;transition:opacity .3s}
+#txt .w.read.has::after,#txt .w.now.has::after{opacity:0}
+.prelude{font-size:.82em;color:#d8cba8}
+/* הסמן */
+#cur{position:absolute;z-index:1;border-radius:12px;pointer-events:none;background:linear-gradient(180deg,#ffe3a01f,#ffe3a00a);box-shadow:0 0 0 1px #ffe3a066,0 0 26px #ffd47a33,inset 0 0 18px #ffe3a01a}
+#cur i{position:absolute;right:8%;bottom:6px;height:2px;width:0;border-radius:2px;background:linear-gradient(270deg,#fff3cf,#f2cf86);box-shadow:0 0 8px #f2cf86}
+#cue{position:absolute;z-index:4;transform:translate(-50%,0);font:700 12px var(--ui);color:#10302a;background:#9ff0c6;border-radius:10px;padding:3px 9px;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 4px 14px #0007}
+#cue:before{content:attr(data-ico);margin-inline-end:4px}
+/* כוונה ליד המילה */
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#kl{position:absolute;inset:0;pointer-events:none;z-index:4}
+.kv{position:absolute;font-family:var(--serif);font-weight:900;white-space:nowrap;will-change:transform,opacity,filter;letter-spacing:.01em;text-align:center}
+.kv small{display:block;font:600 10.5px var(--ui);letter-spacing:.12em;opacity:.75;margin-bottom:2px}
+.thread{position:absolute;width:1.5px;pointer-events:none;transform-origin:50% 100%}
+.ring{position:absolute;border-radius:50%;pointer-events:none;z-index:3;border:2px solid #5ef2a6}
+/* כרטיס הלימוד */
+#card{width:min(900px,94vw);margin:0 auto 8px;display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;padding:12px 18px;border-radius:20px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);box-shadow:0 14px 40px #0008;min-height:112px}
+body.pray #card{display:none}
+#cw{font:700 clamp(28px,6vw,44px)/1.1 var(--serif);color:#fff6dc;text-align:center;min-width:3.2em}
+#cw small{display:block;font:600 11px var(--ui);color:#9fc0b8;letter-spacing:.1em;margin-top:6px}
+#cb{display:grid;gap:5px;font-size:14.5px;line-height:1.5}
+#cb .r{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:baseline}
+#cb .t{font:700 11px var(--ui);letter-spacing:.08em;border-radius:7px;padding:2px 0;text-align:center}
+.t.p{background:#cfe6ff22;color:#cfe6ff}.t.k{background:#ffd27a22;color:#ffd27a}.t.s{background:#ffffff10;color:#9fb9ae}
+#cb .src{font-size:12.5px;color:#a9bfb6}
+#cb .lvl{font:600 11px var(--ui);color:#c9b6ff}
+/* פקדים */
+#bar{width:min(900px,94vw);margin:0 auto;padding:4px 0 max(12px,env(safe-area-inset-bottom));display:grid;gap:8px}
+#prog{position:relative;height:16px;display:flex;align-items:center;gap:2px;direction:rtl;cursor:pointer}
+#prog span{flex:1;height:4px;border-radius:2px;background:#ffffff1c;position:relative;transition:background .3s}
+#prog span.done{background:#f2cf8699}
+#prog span.on{background:#fff3cf;box-shadow:0 0 8px #f2cf86}
+#prog span.k::after{content:'';position:absolute;left:50%;top:-5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--dot,#ffd27a)}
+#ctl{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#ctl button.r{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#0b2b26;color:#fff1cf;font-size:18px;cursor:pointer}
+#ctl #play{width:58px;height:58px;background:linear-gradient(115deg,#c18c40,#ffeab5 50%,#dcae63);color:#10302a;border:0;font-size:22px;box-shadow:0 8px 22px #0007}
+#ctl label{font:13px var(--ui);color:#b9cdc4;display:flex;align-items:center;gap:6px}
+#ctl input[type=range]{width:110px;accent-color:#f2cf86}
+#wpm{min-width:5.5em;color:#ffe1a2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:560px){#txt{line-height:3.2}.kv small{display:none}#card{grid-template-columns:1fr;text-align:center}#cb .r{text-align:right}header h1{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#scroller{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+ <h1>ללמוד לכוון · <b>ברכת אבות</b></h1>
+ <div class="seg" role="group" aria-label="מצב">
+  <button type="button" id="mLearn" aria-pressed="true">לימוד</button>
+  <button type="button" id="mPray" aria-pressed="false">תפילה</button>
+ </div>
+</header>
+<div id="note">בברכה הראשונה <b>חובה לכוון את פירוש המילים</b> (שו״ע או״ח קא א). נקודה מעל מילה מסמנת שיש לה כוונה.</div>
+<div id="scroller"><div id="page">
+ <div id="txt"></div>
+ <div id="cur" aria-hidden="true"><i></i></div>
+ <div id="cue" aria-hidden="true"></div>
+ <canvas id="fx" aria-hidden="true"></canvas>
+ <div id="kl" aria-hidden="true"></div>
+</div></div>
+<section id="card" aria-live="polite">
+ <div id="cw">—<small>בחרו מילה או לחצו ▶</small></div>
+ <div id="cb"><div class="r"><span class="t p">פירוש</span><span>כל מילה עם נקודה פותחת כאן את הפירוש, הכוונה והמקור.</span></div></div>
+</section>
+<div id="bar">
+ <div id="prog" aria-label="התקדמות בברכה"></div>
+ <div id="ctl">
+  <button type="button" class="r" id="prev" aria-label="מילה קודמת">→</button>
+  <button type="button" class="r" id="play" aria-label="הפעלה">▶</button>
+  <button type="button" class="r" id="next" aria-label="מילה הבאה">←</button>
+  <label>קצב <input type="range" id="speed" min="25" max="120" step="5" value="50"> <span id="wpm"></span></label>
+ </div>
+</div>
+
+<script src="vendor/gsap.min.js"></script>
+<script>
+'use strict'
+// ---------- הנוסח, כמו בסידור (עדות המזרח) ----------
+const TEXT=['אֲדֹנָי שְׂפָתַי תִּפְתָּח וּפִי יַגִּיד תְּהִלָּתֶֽךָ׃',
+ 'בָּרוּךְ אַתָּה ה׳, אֱלֹהֵֽינוּ וֵֽאלֹהֵי אֲבוֹתֵֽינוּ, אֱלֹהֵי אַבְרָהָם, אֱלֹהֵי יִצְחָק, וֵֽאלֹהֵי יַעֲקֹב. הָאֵל הַגָּדוֹל הַגִּבּוֹר וְהַנּוֹרָא, אֵל עֶלְיוֹן, גּוֹמֵל חֲסָדִים טוֹבִים, קוֹנֵה הַכֹּל, וְזוֹכֵר חַסְדֵּי אָבוֹת, וּמֵבִיא גוֹאֵל לִבְנֵי בְנֵיהֶם לְמַֽעַן שְׁמוֹ בְּאַֽהֲבָה: מֶֽלֶךְ עוֹזֵר וּמוֹשִֽׁיעַ וּמָגֵן: בָּרוּךְ אַתָּה ה׳, מָגֵן אַבְרָהָם:']
+
+// ---------- הכוונות: מילה → קצר מעל המילה, פירוש, כוונה, מקור, תנועת גוף ----------
+const C={pshat:'#cfe6ff',kav:'#ffd27a',chesed:'#fffdf2',gevura:'#ff5a5f',tiferet:'#5ef2a6'}
+const LV={pshat:'פשט',kav:'כוונה',remez:'רמז · ע״פ הקבלה'}
+const KAV=[
+ {m:'אדני',short:'פתח לי את השפתיים',lv:'pshat',p:'ריבונו של עולם, אתה תפתח את שפתיי, ופי יספר את שבחך.',k:'לפני שמתחילים: הדיבור לא בא מכוחי. אני מבקש שיבוא ממנו.',src:'תהלים נא יז · ברכות ד ע״ב'},
+ {m:'ברוך',n:1,short:'מקור כל ברכה',lv:'pshat',cue:'כורעים בברכיים',ico:'⤓',p:'אתה המקור שממנו נמשכת כל ברכה.',k:'כורעים בברכיים. הגוף מתכופף לפני מי שכל הטוב יוצא ממנו.',src:'שו״ע או״ח קיג'},
+ {m:'אתה',n:1,short:'פנים אל פנים',lv:'pshat',cue:'משתחווים',ico:'⤵',p:'מדברים אליו בגוף שני, ישירות.',k:'שוחים. כמו מי שעומד קרוב לפני המלך.',src:'שו״ע או״ח קיג'},
+ {m:'ה',n:1,short:'אדון הכל · היה הווה ויהיה',lv:'kav',cue:'זוקפים',ico:'⤒',p:'השם נקרא ״אדני״: אדון הכל.',k:'זוקפים לפני השם. ובכתיבתו: היה, הווה ויהיה.',src:'שו״ע או״ח ה · קיג'},
+ {m:'אלהינו',short:'בעל כל הכוחות',lv:'kav',p:'אלוקינו: האלוקים שלנו, בקשר אישי.',k:'תקיף, בעל היכולת ובעל הכוחות כולם.',src:'שו״ע או״ח ה'},
+ {m:'אבותינו',short:'שרשרת הדורות',lv:'pshat',p:'וגם האלוקים של אבותינו.',k:'אני ממשיך קשר שהתחיל לפניי. לא מתחיל מאפס.'},
+ {m:'אברהם',n:1,short:'חסד',lv:'remez',color:C.chesed,size:1.75,hold:1.1,p:'האל שאברהם גילה לעולם.',k:'אברהם הוא מידת החסד: נתינה, הכנסת אורחים, אהבה.',src:'בראשית רבה מז ו: ״האבות הן הן המרכבה״'},
+ {m:'יצחק',short:'גבורה',lv:'remez',color:C.gevura,size:1.35,hold:1.1,p:'האל שיצחק עבד ביראה.',k:'יצחק הוא מידת הגבורה: יראה, גבול, מסירות נפש בעקדה.',src:'בראשית רבה מז ו'},
+ {m:'יעקב',short:'תפארת',lv:'remez',color:C.tiferet,size:1.35,fx:'union',hold:3.4,p:'האל של יעקב, אבי השבטים.',k:'יעקב הוא התפארת: החסד והגבורה מתאחדים לשלמות אחת.',src:'בראשית רבה מז ו'},
+ {m:'הגדול',short:'חסד',lv:'remez',color:C.chesed,p:'גדול: טובו מתפשט בכל העולם.',k:'רמז לחסד, כמו אברהם.',src:'דברים י יז'},
+ {m:'הגבור',short:'גבורה',lv:'remez',color:C.gevura,p:'גיבור: כוחו בלי גבול.',k:'רמז לגבורה, כמו יצחק.',src:'דברים י יז'},
+ {m:'והנורא',short:'תפארת',lv:'remez',color:C.tiferet,p:'נורא: מעורר יראה והתפעלות.',k:'רמז לתפארת, כמו יעקב.',src:'דברים י יז'},
+ {m:'עליון',short:'מעל הכל',lv:'pshat',p:'אל עליון: מעל כל הכוחות.',k:'למרות שהוא מעל הכל, הוא שומע אותי עכשיו.',src:'בראשית יד יט'},
+ {m:'גומל',short:'טוב בלי חוב',lv:'pshat',p:'עושה חסדים טובים גם כשאין חיוב.',k:'להיזכר בטוב אחד שקיבלתי היום.'},
+ {m:'קונה',short:'הכל שלו',lv:'pshat',p:'קונה הכל: הכל שייך לו.',k:'גם מה שיש לי הוא פיקדון.',src:'בראשית יד יט'},
+ {m:'וזוכר',short:'זכות אבות',lv:'pshat',p:'זוכר את החסדים של האבות.',k:'הטוב שעשו האבות עדיין פועל בשבילנו.'},
+ {m:'גואל',short:'הגאולה',lv:'pshat',p:'מביא גואל לבני בניהם.',k:'לבקש את הגאולה, לא רק בשבילי.'},
+ {m:'באהבה',short:'באהבה',lv:'kav',color:C.kav,p:'למען שמו, באהבה.',k:'הגאולה באה מאהבה, לא רק מחובה.'},
+ {m:'מלך',short:'מלך · עוזר · מושיע · מגן',lv:'pshat',p:'מלך שעוזר, מושיע ומגן.',k:'ארבע דרגות של קרבה: שולט, עוזר, מציל, שומר מראש.'},
+ {m:'ברוך',n:2,short:'כורעים',lv:'pshat',cue:'כורעים בברכיים',ico:'⤓',p:'חתימת הברכה.',k:'כורעים שוב בברכיים.',src:'שו״ע או״ח קיג'},
+ {m:'אתה',n:2,short:'משתחווים',lv:'pshat',cue:'משתחווים',ico:'⤵',p:'שוב פונים אליו ישירות.',k:'שוחים.',src:'שו״ע או״ח קיג'},
+ {m:'ה',n:2,short:'זוקפים',lv:'kav',cue:'זוקפים',ico:'⤒',p:'אדון הכל.',k:'זוקפים לפני השם.',src:'שו״ע או״ח קיג'},
+ {m:'מגן',short:'אנכי מגן לך',lv:'pshat',p:'כמו שהבטיח לאברהם: ״אנכי מגן לך״.',k:'הוא שומר עליי, כמו ששמר על אברהם.',src:'בראשית טו א'}
+]
+const bare=w=>w.replace(/[^\u05D0-\u05EA]/g,'')
+const $=s=>document.querySelector(s)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// ---------- בניית הטקסט ----------
+const W=[] // {el,k}
+{const seen={}
+ TEXT.forEach((para,pi)=>{const p=document.createElement('p');if(!pi)p.className='prelude'
+  para.split(/\s+/).forEach((tok,j)=>{const s=document.createElement('span');s.className='w';s.textContent=tok
+   const b=bare(tok);seen[b]=(seen[b]||0)+1
+   const k=KAV.find(x=>x.m===b&&(x.n||1)===seen[b])
+   if(k){s.classList.add('has');s.style.setProperty('--dot',k.color||C[k.lv]||C.kav)}
+   s.dataset.i=W.length;W.push({el:s,k});p.append(s,' ')})
+  $('#txt').append(p)})}
+const prog=$('#prog')
+W.forEach((w,i)=>{const s=document.createElement('span');if(w.k){s.className='k';s.style.setProperty('--dot',w.k.color||C[w.k.lv])};prog.append(s)})
+
+// ---------- חלקיקי אור (בקואורדינטות של הדף, כדי שיגללו איתו) ----------
+const page=$('#page'),cv=$('#fx'),cx=cv.getContext('2d')
+let PW,PH,DPR
+function resize(){DPR=Math.min(2,devicePixelRatio||1);PW=page.offsetWidth;PH=page.offsetHeight;cv.width=PW*DPR;cv.height=PH*DPR;cx.setTransform(DPR,0,0,DPR,0,0);if(cur>=0)place(cur,true)}
+const P=[];let flashes=[]
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rnd=(a,b)=>a+Math.random()*(b-a)
+const box=el=>{const r=el.getBoundingClientRect(),p=page.getBoundingClientRect();return {x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2,w:r.width,h:r.height,l:r.left-p.left,t:r.top-p.top}}
+function sample(text,px){const c=document.createElement('canvas'),g=c.getContext('2d'),f=`900 ${px}px ${getComputedStyle($('#txt')).fontFamily}`
+ g.font=f;const w=Math.ceil(g.measureText(text).width)+8,h=Math.ceil(px*1.5);c.width=w;c.height=h;g.font=f;g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(text,w/2,h/2)
+ const d=g.getImageData(0,0,w,h).data,o=[],st=Math.max(2,Math.round(px/20));for(let y=0;y<h;y+=st)for(let x=0;x<w;x+=st)if(d[(y*w+x)*4+3]>140)o.push([x-w/2,y-h/2]);return o}
+function tick(dt){
+ cx.clearRect(0,0,PW,PH);cx.globalCompositeOperation='lighter'
+ for(const f of flashes){f.t+=dt;const a=Math.max(0,1-f.t/f.d),g=cx.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r*(.6+f.t/f.d));g.addColorStop(0,`rgba(${f.c},${.5*a})`);g.addColorStop(1,`rgba(${f.c},0)`);cx.fillStyle=g;cx.fillRect(0,0,PW,PH)}
+ flashes=flashes.filter(f=>f.t<f.d)
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.life+=dt
+  if(p.mode==='drift'){p.vx*=.97;p.vy=p.vy*.97-8*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  else if(p.mode==='hover'){p.a+=dt*p.w;p.x=p.ax+Math.cos(p.a)*p.rad;p.y=p.ay+Math.sin(p.a)*p.rad*.35+Math.sin(p.life*2+p.ph)*2}
+  else if(p.mode==='stream'){p.t=Math.min(1,p.t+dt/p.dur);const t=gsap.parseEase('power2.inOut')(p.t),q=1-t
+   p.x=q*q*q*p.p0[0]+3*q*q*t*p.c1[0]+3*q*t*t*p.c2[0]+t*t*t*p.p3[0];p.y=q*q*q*p.p0[1]+3*q*q*t*p.c1[1]+3*q*t*t*p.c2[1]+t*t*t*p.p3[1]
+   const env=Math.sin(Math.PI*t)*18;p.y+=Math.sin(t*Math.PI*5+p.side*Math.PI/2)*env;p.c=mix(p.c0,p.cT,Math.max(0,p.t-.7)/.3)
+   if(p.t>=1){p.mode='swirl';p.a=p.a0;p.rad=p.R;p.rmin=p.R*.55}}
+  else if(p.mode==='swirl'){p.a+=dt*(2.2+40/(p.rad+8));p.rad=Math.max(p.rmin,p.rad*(1-dt*1.2));p.x=p.tc[0]+Math.cos(p.a)*p.rad;p.y=p.tc[1]+Math.sin(p.a)*p.rad*.5;p.c=mix(p.c,p.cT,Math.min(1,dt*4))}
+  if(p.max&&p.life>=p.max){P.splice(i,1);continue}
+  const k=p.max?1-p.life/p.max:1,al=(p.mode==='swirl'?.55:.85)*k,c=`${p.c[0]|0},${p.c[1]|0},${p.c[2]|0}`
+  cx.fillStyle=`rgba(${c},${al})`;cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.283);cx.fill()
+  cx.fillStyle=`rgba(${c},${al*.14})`;cx.beginPath();cx.arc(p.x,p.y,p.r*4,0,6.283);cx.fill()}
+ cx.globalCompositeOperation='source-over'}
+gsap.ticker.add((t,d)=>tick(Math.min(.05,d/1000)))
+
+// ---------- הסמן ----------
+const curEl=$('#cur'),fill=curEl.querySelector('i'),cue=$('#cue')
+let cur=-1,playing=false,learn=true,wpm=50,timer=null,fillTw=null,live=null
+function place(i,instant){const b=box(W[i].el),pad=6
+ gsap.to(curEl,{left:b.l-pad,top:b.t+b.h*.12,width:b.w+pad*2,height:b.h*.8,duration:instant||reduced?0:.32,ease:'power3.out'})}
+function scrollTo(i){const sc=$('#scroller'),r=W[i].el.getBoundingClientRect(),s=sc.getBoundingClientRect()
+ if(r.top<s.top+70||r.bottom>s.bottom-40)sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height*.38})}
+
+// ---------- כוונה פורחת: יוצאת מהמילה, עולה מעליה, ומתפוגגת לאור ----------
+function bloom(i){
+ const k=W[i].k,b=box(W[i].el),fs=parseFloat(getComputedStyle($('#txt')).fontSize),col=k.color||C[k.lv]||C.kav
+ const size=(k.size||1)*fs*.5,el=document.createElement('div');el.className='kv';el.style.color=col;el.style.fontSize=size+'px'
+ el.style.textShadow=`0 0 10px ${col}cc,0 0 26px ${col}66`
+ el.innerHTML=(learn&&k.lv==='remez'?`<small style="color:${col}">${LV.remez}</small>`:'')+k.short
+ el.style.left=b.x+'px';el.style.top=b.t+'px';$('#kl').append(el)
+ const th=document.createElement('div');th.className='thread';th.style.left=b.x+'px';th.style.top=(b.t-fs*.62)+'px';th.style.height=fs*.5+'px'
+ th.style.background=`linear-gradient(${col}00,${col}aa)`;$('#kl').append(th)
+ const rise=fs*.7,tl=gsap.timeline()
+ tl.fromTo(el,{xPercent:-50,yPercent:-100,y:4,scale:.5,opacity:0,filter:'blur(8px)'},{y:-rise*.55,scale:1,opacity:1,filter:'blur(0px)',duration:reduced?0:.55,ease:'expo.out'})
+   .fromTo(th,{scaleY:0,opacity:0},{scaleY:1,opacity:1,duration:.4,ease:'power2.out'},'<.1')
+   .to(el,{y:-rise,duration:2.2,ease:'sine.inOut'})
+ return {el,th,tl,col,k,b}
+}
+function release(L,keep){ // המילה הבאה: הכוונה מתפרקת לחלקיקי אור
+ if(!L)return;L.tl.kill()
+ const r=L.el.getBoundingClientRect(),p=page.getBoundingClientRect(),m={x:r.left-p.left+r.width/2,y:r.top-p.top+r.height/2},c=rgb(L.col),fs=parseFloat(L.el.style.fontSize)
+ if(!reduced)for(const [dx,dy] of sample(L.k.short,fs)){const hold=keep&&Math.random()<.45
+  P.push(hold?{x:m.x+dx,y:m.y+dy,life:0,r:rnd(1,1.8),c,mode:'hover',ax:L.b.x+rnd(-L.b.w*.3,L.b.w*.3),ay:L.b.t-fs*.4,a:rnd(0,6.28),rad:rnd(4,L.b.w*.45),w:rnd(.6,1.3)*(Math.random()<.5?-1:1),ph:rnd(0,9),side:L.k.m==='אברהם'?1:-1}
+   :{x:m.x+dx,y:m.y+dy,vx:dx*rnd(.8,1.8),vy:rnd(-70,-15),life:0,max:rnd(.6,1.3),r:rnd(.7,1.5),c,mode:'drift'})}
+ gsap.to(L.el,{opacity:0,scale:1.2,filter:'blur(5px)',duration:.25,onComplete:()=>L.el.remove()});gsap.to(L.th,{opacity:0,duration:.25,onComplete:()=>L.th.remove()})
+}
+function union(i){ // חסד וגבורה מתאחדים לתפארת
+ const b=box(W[i].el),cT=rgb(C.tiferet),lift=b.h*1.4
+ for(const p of P)if(p.mode==='hover'){const a0=rnd(0,6.283),R=rnd(.55,.9)*Math.max(b.w,90)
+  Object.assign(p,{mode:'stream',t:0,dur:rnd(1.25,1.4),p0:[p.x,p.y],c1:[p.x-20,p.y-lift*(p.side>0?1.1:.7)],c2:[b.x+50,b.y-lift*.8],a0,R,tc:[b.x,b.y],p3:[b.x+Math.cos(a0)*R,b.y+Math.sin(a0)*R*.5],c0:p.c,cT})}
+ gsap.delayedCall(2.2,()=>{if(cur!==i)return
+  flashes.push({x:b.x,y:b.y,r:Math.max(PW,400)*.35,d:1,t:0,c:cT.join(',')})
+  for(const p of P)if(p.mode==='swirl'){const a=rnd(0,6.28),s=rnd(60,220);Object.assign(p,{mode:'drift',vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,life:0,max:rnd(.8,1.6),c:cT})}
+  const ring=document.createElement('div');ring.className='ring';const R=b.w*.9
+  Object.assign(ring.style,{left:b.x-R+'px',top:b.y-R*.6+'px',width:R*2+'px',height:R*1.2+'px'});page.append(ring)
+  gsap.fromTo(ring,{scale:.2,opacity:1},{scale:2.2,opacity:0,duration:1.2,ease:'expo.out',onComplete:()=>ring.remove()})
+  live=bloom(i)})
+}
+
+// ---------- כרטיס הלימוד ----------
+function card(i){const k=W[i].k,w=W[i].el.textContent.replace(/[,.:׃]/g,'')
+ const rows=k?[['p','פירוש',k.p],k.k&&['k','כוונה',k.k],k.src&&['s','מקור',`<span class="src">${k.src}</span>`]].filter(Boolean):[['p','פירוש','מילה בלי כוונה מיוחדת. קוראים אותה בפירושה, ברצף.']]
+ const lv=k?`<small>${k.cue?k.ico+' '+k.cue:LV[k.lv]}</small>`:''
+ gsap.to(['#cw','#cb'],{opacity:0,y:4,duration:.12,onComplete:()=>{
+  $('#cw').innerHTML=w+lv;$('#cb').innerHTML=rows.map(([c,t,v])=>`<div class="r"><span class="t ${c}">${t}</span><span>${v}</span></div>`).join('')
+  gsap.to(['#cw','#cb'],{opacity:1,y:0,duration:.22})}})}
+
+// ---------- מעבר למילה ----------
+function go(i,{fromUser}={}){
+ if(i<0||i>=W.length)return
+ const back=i<cur
+ if(live){const keep=live.k.m==='אברהם'||live.k.m==='יצחק';release(live,keep&&!back);live=null}
+ if(back||fromUser&&Math.abs(i-cur)>1){P.length=0;flashes=[];$('#kl').replaceChildren()}
+ cur=i;W.forEach((w,j)=>{w.el.classList.toggle('read',j<i);w.el.classList.toggle('now',j===i)})
+ ;[...prog.children].forEach((s,j)=>{s.classList.toggle('done',j<i);s.classList.toggle('on',j===i)})
+ place(i);scrollTo(i);card(i)
+ const k=W[i].k
+ cue.style.opacity=0
+ if(k?.cue){const b=box(W[i].el);cue.dataset.ico=k.ico;cue.textContent=k.cue;Object.assign(cue.style,{left:b.x+'px',top:(b.t+b.h*.92)+'px'});gsap.fromTo(cue,{opacity:0,y:-6},{opacity:1,y:0,duration:.3})}
+ if(k){if(k.fx==='union'&&!back&&P.some(p=>p.mode==='hover'))union(i);else live=bloom(i)}
+ const d=dur(i);fillTw?.kill();gsap.set(fill,{width:0});if(playing)fillTw=gsap.to(fill,{width:'84%',duration:d,ease:'none'})
+ clearTimeout(timer);if(playing)timer=setTimeout(()=>{if(cur<W.length-1)go(cur+1);else stop(true)},d*1000)
+}
+function dur(i){const k=W[i].k,base=60/wpm;if(!k)return base;return base+(learn?2.1:.55)+(k.hold||0)}
+function setPlaying(){playing=true;$('#play').textContent='❚❚';$('#play').setAttribute('aria-label','השהיה')}
+function play(){if(cur>=W.length-1)cur=-1;setPlaying();go(cur+1)}
+function stop(end){playing=false;clearTimeout(timer);fillTw?.kill();$('#play').textContent='▶';$('#play').setAttribute('aria-label','הפעלה')
+ if(end){if(live){release(live,false);live=null};cue.style.opacity=0}}
+$('#play').onclick=()=>playing?stop():play()
+$('#next').onclick=()=>{stop();go(cur+1,{fromUser:true})}
+$('#prev').onclick=()=>{stop();go(Math.max(0,cur-1),{fromUser:true})}
+$('#txt').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dataset.i;const was=playing;stop();if(was)setPlaying();go(i,{fromUser:true})}
+prog.onclick=e=>{const r=prog.getBoundingClientRect(),i=Math.min(W.length-1,Math.floor((r.right-e.clientX)/r.width*W.length));stop();go(i,{fromUser:true})}
+const sp=$('#speed'),showW=()=>$('#wpm').textContent=wpm+' מילים בדקה';sp.oninput=()=>{wpm=+sp.value;showW()};showW()
+function mode(l){learn=l;$('#mLearn').setAttribute('aria-pressed',l);$('#mPray').setAttribute('aria-pressed',!l);document.body.classList.toggle('pray',!l)
+ if(!l){wpm=Math.max(wpm,60)}else wpm=Math.min(wpm,50);sp.value=wpm;showW();requestAnimationFrame(resize)}
+$('#mLearn').onclick=()=>mode(true);$('#mPray').onclick=()=>mode(false)
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return
+ if(e.code==='Space'){e.preventDefault();playing?stop():play()}
+ else if(e.key==='ArrowLeft'){stop();go(cur+1,{fromUser:true})}else if(e.key==='ArrowRight'){stop();go(Math.max(0,cur-1),{fromUser:true})}})
+addEventListener('resize',resize)
+document.fonts.ready.then(()=>{resize();go(0);place(0,true)})
+</script>
+</body>
+</html>
