@@ -5497,6 +5497,27 @@ body.hx-learn-on{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){#hx-learn #lr-scroller{scroll-behavior:auto}}
 
+/* ---- מראות: כל מראה הוא חומר אמיתי, בלי שקיפות. הדף עצמו הוא לוח מוצק עם מסגרת מתכת ---- */
+#hx-learn{--t1:var(--parch);--t2:var(--parch);--bgA:#f3dca02e;--bgB:#0a2b23;--paper:linear-gradient(180deg,#0b2c24f2,#06201aee);--edge:linear-gradient(135deg,#f3dca0,#9c7a3a 30%,#f3dca0 55%,#8a6a2e 80%,#e8cf8e)}
+#hx-learn{background:radial-gradient(ellipse 60% 38% at 50% -6%,var(--bgA),transparent 72%),radial-gradient(ellipse 90% 70% at 50% 45%,var(--bgB),var(--night) 78%)}
+#hx-learn #lr-page{background:var(--paper);box-shadow:0 30px 80px -20px #000c,0 0 0 1px #0006,inset 0 1px 0 #ffffff14,inset 0 0 90px #0007;margin-block:14px 6px;border-radius:3px}
+#hx-learn #lr-page::before{content:"";position:absolute;inset:0;padding:2px;border-radius:3px;background:var(--edge);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:5}
+#hx-learn #lr-page::after{content:"";position:absolute;inset:9px;border:1px solid var(--line);border-radius:2px;pointer-events:none;z-index:1}
+#hx-learn #lr-txt .w:not(.now){background:linear-gradient(180deg,var(--t1) 25%,var(--t2) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+#hx-learn #lr-txt .w.now{background:none;color:#fff;-webkit-text-fill-color:#fff}
+#hx-learn #lr-txt .w:not(.now):hover{-webkit-text-fill-color:#fff}
+#hx-learn #lr-scroller{padding-inline:0}
+#hx-learn #lr-page{width:min(900px,94vw)}
+/* כסף */
+#hx-learn[data-look=silver]{--night:#04070f;--bgA:#b9c9e83a;--bgB:#0f1a33;--paper:linear-gradient(180deg,#101b35,#070d1c);--edge:linear-gradient(135deg,#ffffff,#8793aa 20%,#eef3fb 45%,#6b7890 70%,#dfe8f6);--gold:#c9d4e6;--gold2:#f6f9ff;--t1:#ffffff;--t2:#a9b6cd;--parch:#e6edf8;--dim:#8d99b0;--line:#c9d4e633}
+/* זהב על דיו */
+#hx-learn[data-look=gold]{--night:#060402;--bgA:#f3dca040;--bgB:#1d1507;--paper:linear-gradient(180deg,#17110a,#0a0704);--edge:linear-gradient(135deg,#fff0bf,#b58a38 25%,#ffe9a8 50%,#98702a 75%,#f1d58a);--t1:#fff3c9;--t2:#d9ad5a}
+/* קטיפה ירוקה */
+#hx-learn[data-look=velvet]{--night:#020d0a;--bgB:#0b3a2f;--paper:radial-gradient(ellipse 80% 60% at 50% 0%,#14574a,#093327 60%,#06231b);--t1:#fff4d6;--t2:#ecd9a6;--line:#d9b36a48}
+/* שמיים */
+#hx-learn[data-look=sky]{--night:#03040f;--bgA:#7fe3ff2e;--bgB:#171d4a;--paper:radial-gradient(1.2px 1.2px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 78% 30%,#fff8,transparent),radial-gradient(1.4px 1.4px at 40% 72%,#fffa,transparent),radial-gradient(1px 1px at 88% 80%,#fff7,transparent),radial-gradient(1px 1px at 22% 88%,#fff7,transparent),linear-gradient(180deg,#171d4a,#0a0e28);--edge:linear-gradient(135deg,#7fe3ff,#b79bff 35%,#ff9ad5 60%,#7fe3ff);--gold:#b7c4ff;--gold2:#fff;--t1:#ffffff;--t2:#b9c4ff;--parch:#eaeeff;--dim:#8f9acb;--line:#b7c4ff38}
+#hx-learn .lr-x.lr-look{font-size:16px}
+
 </style>
 <dialog id=hx-toc class=hx-sheet aria-labelledby=hx-toc-h><section><h2 id=hx-toc-h>התחלת תפילה</h2><button type=button class=hx-close onclick="this.closest('dialog').close()">סגירה</button></section>
 <input type=search id=hx-toc-q placeholder="חיפוש תפילה או מילה" aria-label="חיפוש בתוכן העניינים">
@@ -5523,6 +5544,7 @@ body.hx-learn-on{overflow:hidden}
 <header><h1 id=lr-h><b id=lr-title></b></h1>
 <div class=seg role=group aria-label="מצב"><button type=button id=lr-mLearn aria-pressed=true>לימוד</button><button type=button id=lr-mPray aria-pressed=false>תפילה</button></div>
 <div class=lr-tools><div class=lr-sz role=group aria-label="גודל כתב"><button type=button id=lr-sm aria-label="הקטנת כתב">א−</button><button type=button id=lr-bg aria-label="הגדלת כתב">א+</button></div>
+<button type=button class="lr-x lr-look" id=lr-look title="מראה" aria-label="החלפת מראה">◐</button>
 <button type=button class="lr-x lr-ai" id=lr-ai title="עוזר כוונות" aria-label="עוזר כוונות">✦</button>
 <button type=button class=lr-x id=lr-close aria-label="סגירה">✕</button></div></header>
 <div id=lr-note></div>
@@ -6430,6 +6452,7 @@ function typeSec(){
  const size=range(20,56,2,curSize||30,v=>{T.setSel('fontA',v);sizeOut.textContent=v+'px'})
  const reset=el('button',{type:'button',class:'hx-link',text:'גודל לפי המסך',onclick:()=>{T.setSel('fontA','0');sizeOut.textContent='לפי המסך'}})
  return [el('p',{class:'hx-note',text:'הגופנים כלולים באתר ועובדים גם בלי רשת, ומציגים ניקוד. הבחירה חלה על הנוסח, ועל קורא ״ללמוד לכוון״.'}),sample,
+  row('מראה הקורא',sel(HX.learn.LOOKS,HX.cfg.look||'silver',v=>{HX.set('look',v);HX.learn.applyLook()})),
   row('גופן',sel(T.FONTS.map(f=>[f.id,f.name]),HX.cfg.font||'',v=>{HX.set('font',v);T.apply()})),
   row('גודל כתב התפילה',el('span',{class:'hx-inl'},size,sizeOut)),reset,
   row('גודל כתב הכוונה',el('span',{class:'hx-inl'},range(18,40,1,curInt,v=>{T.setSel('fontB',v);intOut.textContent=v+'px'}),intOut)),
@@ -6547,7 +6570,7 @@ function start(p,k){
    if(k){s.classList.add('has');s.style.setProperty('--dot',k.color||C[k.lv]||C.kav)}
    s.dataset.i=W.length;W.push({el:s,k,b});pe.append(s,' ')})
   $('#lr-txt').append(pe)})
-const prog=$('#lr-prog')
+const prog=$('#lr-prog');prog.replaceChildren()
 W.forEach((w,i)=>{const s=document.createElement('span');if(w.k){s.className='k';s.style.setProperty('--dot',w.k.color||C[w.k.lv])};prog.append(s)})
 
 // ---------- חלקיקי אור (בקואורדינטות של הדף, כדי שיגללו איתו) ----------
@@ -6692,7 +6715,7 @@ function open(p=78,k=0,opts={}){
  root.hidden=false;document.body.classList.add('hx-learn-on')
  $id('lr-title').textContent=p===78?'ברכת אבות':(data[p]?.[0]||'')
  $id('lr-note').innerHTML=p===78?'בברכה הראשונה <b>חובה לכוון את פירוש המילים</b> (שו״ע או״ח קא א). יהלום קטן מעל מילה מסמן שיש לה כוונה.':'לחיצה על מילה מעבירה אליה. כוונות מפורטות יש כרגע בברכת אבות.'
- applySize()
+ applySize();applyLook()
  inst=start(p,k)
  if(!inst){root.hidden=true;alert('לא ניתן לטעון את אנימציית הקריאה.');return}
  $id('lr-close').focus({preventScroll:true})
@@ -6704,6 +6727,9 @@ function close(){
  document.body.classList.remove('hx-learn-on')
  try{HX.set('learnSeen',true)}catch{}
 }
+const LOOKS=[['silver','כסף'],['gold','זהב על דיו'],['velvet','קטיפה ירוקה'],['sky','שמיים']]
+function applyLook(){if(!root)return;const k=HX.cfg.look||'silver';root.dataset.look=LOOKS.some(x=>x[0]===k)?k:'silver'}
+function nextLook(){const i=LOOKS.findIndex(x=>x[0]===(HX.cfg.look||'silver'));HX.set('look',LOOKS[(i+1)%LOOKS.length][0]);applyLook();const n=LOOKS.find(x=>x[0]===HX.cfg.look)[1];const lg=$id('lr-note');if(lg)lg.textContent='מראה: '+n}
 function applySize(){root&&root.style.setProperty('--lrz',String(HX.cfg.lrz||1))}
 function bump(d){HX.set('lrz',Math.min(1.8,Math.max(.7,Math.round(((HX.cfg.lrz||1)+d)*100)/100)));applySize();inst&&requestAnimationFrame(()=>{dispatchEvent(new Event('resize'))})}
 function restart(){const at=inst?inst.cur:0;const was=state;open(was.p,0);if(inst&&at>0)inst.go(at)}
@@ -6726,13 +6752,13 @@ function applyEdits(edits){
 function resetEdits(){ovSet(state.p,{});restart()}
 function bind(){
  root=$id('hx-learn')
- $id('lr-close').onclick=close
+ $id('lr-close').onclick=close;$id('lr-look').onclick=nextLook
  $id('lr-sm').onclick=()=>bump(-.1);$id('lr-bg').onclick=()=>bump(.1)
  $id('lr-ai').onclick=()=>{const b=$id('lr-aip');b.hidden=!b.hidden;if(!b.hidden)$id('lr-ai-say').focus()}
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!$id('lr-aip').hidden)$id('lr-aip').hidden=true;else close()}})
  HX.ai?.mount({panel:$id('lr-aip'),words,apply:applyEdits,reset:resetEdits})
 }
-return {open,close,bind,words,applyEdits,resetEdits,get isOpen(){return !!root&&!root.hidden}}
+return {LOOKS,applyLook,open,close,bind,words,applyEdits,resetEdits,get isOpen(){return !!root&&!root.hidden}}
 })()
 
 /* ---- ai.js ---- */

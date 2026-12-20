@@ -74,6 +74,7 @@ function typeSec(){
  const size=range(20,56,2,curSize||30,v=>{T.setSel('fontA',v);sizeOut.textContent=v+'px'})
  const reset=el('button',{type:'button',class:'hx-link',text:'גודל לפי המסך',onclick:()=>{T.setSel('fontA','0');sizeOut.textContent='לפי המסך'}})
  return [el('p',{class:'hx-note',text:'הגופנים כלולים באתר ועובדים גם בלי רשת, ומציגים ניקוד. הבחירה חלה על הנוסח, ועל קורא ״ללמוד לכוון״.'}),sample,
+  row('מראה הקורא',sel(HX.learn.LOOKS,HX.cfg.look||'silver',v=>{HX.set('look',v);HX.learn.applyLook()})),
   row('גופן',sel(T.FONTS.map(f=>[f.id,f.name]),HX.cfg.font||'',v=>{HX.set('font',v);T.apply()})),
   row('גודל כתב התפילה',el('span',{class:'hx-inl'},size,sizeOut)),reset,
   row('גודל כתב הכוונה',el('span',{class:'hx-inl'},range(18,40,1,curInt,v=>{T.setSel('fontB',v);intOut.textContent=v+'px'}),intOut)),

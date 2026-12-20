@@ -61,7 +61,7 @@ function start(p,k){
    if(k){s.classList.add('has');s.style.setProperty('--dot',k.color||C[k.lv]||C.kav)}
    s.dataset.i=W.length;W.push({el:s,k,b});pe.append(s,' ')})
   $('#lr-txt').append(pe)})
-const prog=$('#lr-prog')
+const prog=$('#lr-prog');prog.replaceChildren()
 W.forEach((w,i)=>{const s=document.createElement('span');if(w.k){s.className='k';s.style.setProperty('--dot',w.k.color||C[w.k.lv])};prog.append(s)})
 
 // ---------- חלקיקי אור (בקואורדינטות של הדף, כדי שיגללו איתו) ----------
@@ -206,7 +206,7 @@ function open(p=78,k=0,opts={}){
  root.hidden=false;document.body.classList.add('hx-learn-on')
  $id('lr-title').textContent=p===78?'ברכת אבות':(data[p]?.[0]||'')
  $id('lr-note').innerHTML=p===78?'בברכה הראשונה <b>חובה לכוון את פירוש המילים</b> (שו״ע או״ח קא א). יהלום קטן מעל מילה מסמן שיש לה כוונה.':'לחיצה על מילה מעבירה אליה. כוונות מפורטות יש כרגע בברכת אבות.'
- applySize()
+ applySize();applyLook()
  inst=start(p,k)
  if(!inst){root.hidden=true;alert('לא ניתן לטעון את אנימציית הקריאה.');return}
  $id('lr-close').focus({preventScroll:true})
@@ -218,6 +218,9 @@ function close(){
  document.body.classList.remove('hx-learn-on')
  try{HX.set('learnSeen',true)}catch{}
 }
+const LOOKS=[['silver','כסף'],['gold','זהב על דיו'],['velvet','קטיפה ירוקה'],['sky','שמיים']]
+function applyLook(){if(!root)return;const k=HX.cfg.look||'silver';root.dataset.look=LOOKS.some(x=>x[0]===k)?k:'silver'}
+function nextLook(){const i=LOOKS.findIndex(x=>x[0]===(HX.cfg.look||'silver'));HX.set('look',LOOKS[(i+1)%LOOKS.length][0]);applyLook();const n=LOOKS.find(x=>x[0]===HX.cfg.look)[1];const lg=$id('lr-note');if(lg)lg.textContent='מראה: '+n}
 function applySize(){root&&root.style.setProperty('--lrz',String(HX.cfg.lrz||1))}
 function bump(d){HX.set('lrz',Math.min(1.8,Math.max(.7,Math.round(((HX.cfg.lrz||1)+d)*100)/100)));applySize();inst&&requestAnimationFrame(()=>{dispatchEvent(new Event('resize'))})}
 function restart(){const at=inst?inst.cur:0;const was=state;open(was.p,0);if(inst&&at>0)inst.go(at)}
@@ -240,11 +243,11 @@ function applyEdits(edits){
 function resetEdits(){ovSet(state.p,{});restart()}
 function bind(){
  root=$id('hx-learn')
- $id('lr-close').onclick=close
+ $id('lr-close').onclick=close;$id('lr-look').onclick=nextLook
  $id('lr-sm').onclick=()=>bump(-.1);$id('lr-bg').onclick=()=>bump(.1)
  $id('lr-ai').onclick=()=>{const b=$id('lr-aip');b.hidden=!b.hidden;if(!b.hidden)$id('lr-ai-say').focus()}
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();if(!$id('lr-aip').hidden)$id('lr-aip').hidden=true;else close()}})
  HX.ai?.mount({panel:$id('lr-aip'),words,apply:applyEdits,reset:resetEdits})
 }
-return {open,close,bind,words,applyEdits,resetEdits,get isOpen(){return !!root&&!root.hidden}}
+return {LOOKS,applyLook,open,close,bind,words,applyEdits,resetEdits,get isOpen(){return !!root&&!root.hidden}}
 })()
