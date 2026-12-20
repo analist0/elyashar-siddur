@@ -32,7 +32,6 @@ header h1 b{color:var(--gold);font-weight:700}
 .prelude{font-size:.82em;color:#d8cba8}
 /* הסמן */
 #cur{position:absolute;z-index:1;border-radius:12px;pointer-events:none;background:linear-gradient(180deg,#ffe3a01f,#ffe3a00a);box-shadow:0 0 0 1px #ffe3a066,0 0 26px #ffd47a33,inset 0 0 18px #ffe3a01a}
-#cur i{position:absolute;right:8%;bottom:6px;height:2px;width:0;border-radius:2px;background:linear-gradient(270deg,#fff3cf,#f2cf86);box-shadow:0 0 8px #f2cf86}
 #cue{position:absolute;z-index:4;transform:translate(-50%,0);font:700 12px var(--ui);color:#10302a;background:#9ff0c6;border-radius:10px;padding:3px 9px;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 4px 14px #0007}
 #cue:before{content:attr(data-ico);margin-inline-end:4px}
 /* כוונה ליד המילה */
@@ -82,7 +81,7 @@ body.pray #card{display:none}
 <div id="note">בברכה הראשונה <b>חובה לכוון את פירוש המילים</b> (שו״ע או״ח קא א). נקודה מעל מילה מסמנת שיש לה כוונה.</div>
 <div id="scroller"><div id="page">
  <div id="txt"></div>
- <div id="cur" aria-hidden="true"><i></i></div>
+ <div id="cur" aria-hidden="true"></div>
  <div id="cue" aria-hidden="true"></div>
  <canvas id="fx" aria-hidden="true"></canvas>
  <div id="kl" aria-hidden="true"></div>
@@ -97,7 +96,7 @@ body.pray #card{display:none}
   <button type="button" class="r" id="prev" aria-label="מילה קודמת">→</button>
   <button type="button" class="r" id="play" aria-label="הפעלה">▶</button>
   <button type="button" class="r" id="next" aria-label="מילה הבאה">←</button>
-  <label>קצב <input type="range" id="speed" min="25" max="120" step="5" value="50"> <span id="wpm"></span></label>
+  <label>קצב <input type="range" id="speed" min="40" max="220" step="5" value="90"> <span id="wpm"></span></label>
  </div>
 </div>
 
@@ -183,10 +182,10 @@ function tick(dt){
 gsap.ticker.add((t,d)=>tick(Math.min(.05,d/1000)))
 
 // ---------- הסמן ----------
-const curEl=$('#cur'),fill=curEl.querySelector('i'),cue=$('#cue')
-let cur=-1,playing=false,learn=true,wpm=50,timer=null,fillTw=null,live=null
+const curEl=$('#cur'),cue=$('#cue')
+let cur=-1,playing=false,learn=true,wpm=90,timer=null,fillTw=null,live=null
 function place(i,instant){const b=box(W[i].el),pad=6
- gsap.to(curEl,{left:b.l-pad,top:b.t+b.h*.12,width:b.w+pad*2,height:b.h*.8,duration:instant||reduced?0:.32,ease:'power3.out'})}
+ gsap.to(curEl,{left:b.l-pad,top:b.t+b.h*.12,width:b.w+pad*2,height:b.h*.8,duration:instant||reduced?0:.22,ease:'power3.out'})}
 function scrollTo(i){const sc=$('#scroller'),r=W[i].el.getBoundingClientRect(),s=sc.getBoundingClientRect()
  if(r.top<s.top+70||r.bottom>s.bottom-40)sc.scrollTo({top:sc.scrollTop+r.top-s.top-s.height*.38})}
 
@@ -197,13 +196,10 @@ function bloom(i){
  el.style.textShadow=`0 0 10px ${col}cc,0 0 26px ${col}66`
  el.innerHTML=(learn&&k.lv==='remez'?`<small style="color:${col}">${LV.remez}</small>`:'')+k.short
  el.style.left=b.x+'px';el.style.top=b.t+'px';$('#kl').append(el)
- const th=document.createElement('div');th.className='thread';th.style.left=b.x+'px';th.style.top=(b.t-fs*.62)+'px';th.style.height=fs*.5+'px'
- th.style.background=`linear-gradient(${col}00,${col}aa)`;$('#kl').append(th)
  const rise=fs*.7,tl=gsap.timeline()
- tl.fromTo(el,{xPercent:-50,yPercent:-100,y:4,scale:.5,opacity:0,filter:'blur(8px)'},{y:-rise*.55,scale:1,opacity:1,filter:'blur(0px)',duration:reduced?0:.55,ease:'expo.out'})
-   .fromTo(th,{scaleY:0,opacity:0},{scaleY:1,opacity:1,duration:.4,ease:'power2.out'},'<.1')
-   .to(el,{y:-rise,duration:2.2,ease:'sine.inOut'})
- return {el,th,tl,col,k,b}
+ tl.fromTo(el,{xPercent:-50,yPercent:-100,y:4,scale:.5,opacity:0,filter:'blur(8px)'},{y:-rise*.55,scale:1,opacity:1,filter:'blur(0px)',duration:reduced?0:.32,ease:'expo.out'})
+   .to(el,{y:-rise,duration:1.1,ease:'sine.inOut'})
+ return {el,tl,col,k,b}
 }
 function release(L,keep){ // המילה הבאה: הכוונה מתפרקת לחלקיקי אור
  if(!L)return;L.tl.kill()
@@ -211,13 +207,13 @@ function release(L,keep){ // המילה הבאה: הכוונה מתפרקת לח
  if(!reduced)for(const [dx,dy] of sample(L.k.short,fs)){const hold=keep&&Math.random()<.45
   P.push(hold?{x:m.x+dx,y:m.y+dy,life:0,r:rnd(1,1.8),c,mode:'hover',ax:L.b.x+rnd(-L.b.w*.3,L.b.w*.3),ay:L.b.t-fs*.4,a:rnd(0,6.28),rad:rnd(4,L.b.w*.45),w:rnd(.6,1.3)*(Math.random()<.5?-1:1),ph:rnd(0,9),side:L.k.m==='אברהם'?1:-1}
    :{x:m.x+dx,y:m.y+dy,vx:dx*rnd(.8,1.8),vy:rnd(-70,-15),life:0,max:rnd(.6,1.3),r:rnd(.7,1.5),c,mode:'drift'})}
- gsap.to(L.el,{opacity:0,scale:1.2,filter:'blur(5px)',duration:.25,onComplete:()=>L.el.remove()});gsap.to(L.th,{opacity:0,duration:.25,onComplete:()=>L.th.remove()})
+ gsap.to(L.el,{opacity:0,scale:1.2,filter:'blur(5px)',duration:.25,onComplete:()=>L.el.remove()});
 }
 function union(i){ // חסד וגבורה מתאחדים לתפארת
  const b=box(W[i].el),cT=rgb(C.tiferet),lift=b.h*1.4
  for(const p of P)if(p.mode==='hover'){const a0=rnd(0,6.283),R=rnd(.55,.9)*Math.max(b.w,90)
-  Object.assign(p,{mode:'stream',t:0,dur:rnd(1.25,1.4),p0:[p.x,p.y],c1:[p.x-20,p.y-lift*(p.side>0?1.1:.7)],c2:[b.x+50,b.y-lift*.8],a0,R,tc:[b.x,b.y],p3:[b.x+Math.cos(a0)*R,b.y+Math.sin(a0)*R*.5],c0:p.c,cT})}
- gsap.delayedCall(2.2,()=>{if(cur!==i)return
+  Object.assign(p,{mode:'stream',t:0,dur:rnd(.9,1.05),p0:[p.x,p.y],c1:[p.x-20,p.y-lift*(p.side>0?1.1:.7)],c2:[b.x+50,b.y-lift*.8],a0,R,tc:[b.x,b.y],p3:[b.x+Math.cos(a0)*R,b.y+Math.sin(a0)*R*.5],c0:p.c,cT})}
+ gsap.delayedCall(1.5,()=>{if(cur!==i)return
   flashes.push({x:b.x,y:b.y,r:Math.max(PW,400)*.35,d:1,t:0,c:cT.join(',')})
   for(const p of P)if(p.mode==='swirl'){const a=rnd(0,6.28),s=rnd(60,220);Object.assign(p,{mode:'drift',vx:Math.cos(a)*s,vy:Math.sin(a)*s*.6,life:0,max:rnd(.8,1.6),c:cT})}
   const ring=document.createElement('div');ring.className='ring';const R=b.w*.9
@@ -247,13 +243,13 @@ function go(i,{fromUser}={}){
  cue.style.opacity=0
  if(k?.cue){const b=box(W[i].el);cue.dataset.ico=k.ico;cue.textContent=k.cue;Object.assign(cue.style,{left:b.x+'px',top:(b.t+b.h*.92)+'px'});gsap.fromTo(cue,{opacity:0,y:-6},{opacity:1,y:0,duration:.3})}
  if(k){if(k.fx==='union'&&!back&&P.some(p=>p.mode==='hover'))union(i);else live=bloom(i)}
- const d=dur(i);fillTw?.kill();gsap.set(fill,{width:0});if(playing)fillTw=gsap.to(fill,{width:'84%',duration:d,ease:'none'})
+ const d=dur(i)
  clearTimeout(timer);if(playing)timer=setTimeout(()=>{if(cur<W.length-1)go(cur+1);else stop(true)},d*1000)
 }
-function dur(i){const k=W[i].k,base=60/wpm;if(!k)return base;return base+(learn?2.1:.55)+(k.hold||0)}
+function dur(i){const k=W[i].k,base=60/wpm;if(!k)return base;return base+(learn?.55:.12)+(k.hold?k.hold*.35:0)}
 function setPlaying(){playing=true;$('#play').textContent='❚❚';$('#play').setAttribute('aria-label','השהיה')}
 function play(){if(cur>=W.length-1)cur=-1;setPlaying();go(cur+1)}
-function stop(end){playing=false;clearTimeout(timer);fillTw?.kill();$('#play').textContent='▶';$('#play').setAttribute('aria-label','הפעלה')
+function stop(end){playing=false;clearTimeout(timer);$('#play').textContent='▶';$('#play').setAttribute('aria-label','הפעלה')
  if(end){if(live){release(live,false);live=null};cue.style.opacity=0}}
 $('#play').onclick=()=>playing?stop():play()
 $('#next').onclick=()=>{stop();go(cur+1,{fromUser:true})}
@@ -262,7 +258,7 @@ $('#txt').onclick=e=>{const s=e.target.closest('.w');if(!s)return;const i=+s.dat
 prog.onclick=e=>{const r=prog.getBoundingClientRect(),i=Math.min(W.length-1,Math.floor((r.right-e.clientX)/r.width*W.length));stop();go(i,{fromUser:true})}
 const sp=$('#speed'),showW=()=>$('#wpm').textContent=wpm+' מילים בדקה';sp.oninput=()=>{wpm=+sp.value;showW()};showW()
 function mode(l){learn=l;$('#mLearn').setAttribute('aria-pressed',l);$('#mPray').setAttribute('aria-pressed',!l);document.body.classList.toggle('pray',!l)
- if(!l){wpm=Math.max(wpm,60)}else wpm=Math.min(wpm,50);sp.value=wpm;showW();requestAnimationFrame(resize)}
+ if(!l){wpm=Math.max(wpm,130)}else wpm=Math.min(wpm,90);sp.value=wpm;showW();requestAnimationFrame(resize)}
 $('#mLearn').onclick=()=>mode(true);$('#mPray').onclick=()=>mode(false)
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return
  if(e.code==='Space'){e.preventDefault();playing?stop():play()}
