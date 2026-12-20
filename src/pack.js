@@ -21,15 +21,20 @@ const guide18=[
 ]
 const palette18=['#fffefa','#ff9398','#88efb6','#9edbff','#ffda83','#d1baff']
 let mode18='off'
+// מקורות לרמת "רמז" (צירופים) ולשלושת האבות; שאר הכוונות כאן נכתבו בידי העורך
+const src18={יחיד:'סופי תיבות שניכרים בנוסח · עיבוד העורך',אגלא:'ראשי תיבות · ליקוטי מוהר״ן א׳ ה׳ ו׳',חבד:'ראשי תיבות, בדילוג על ו׳ החיבור · עיבוד העורך',אבות:'שער הכוונות, דרושי העמידה ג׳ · אבות וחג״ת'}
+const lv18=x=>(window.hxLevel?window.hxLevel(x):mode18!=='off'&&(x!=='remez'||mode18==='full'))
 function pack18(j){
- if(mode18==='off'||index<78||index>96)return
+ if(index<78||index>96||!(lv18('lev')||lv18('remez')))return
  for(let row of guide18[index-78].split(';')){
  let [phrase,tag]=row.split('|'),tokens=phrase.split(' '),a=ws.findIndex(w=>bare(w)===tokens[0]),b=a+tokens.length-1
  if(a<0||j<a||j>b||!tokens.every((v,i)=>bare(ws[a+i]||'')===v))continue
- let n=+tag[0],text=tag.slice(1),chars=b>a
- if(chars&&mode18==='simple')return {...defaults(a),a,b,text:['פתח את שפתי','גבורתך נצחית','להבין ולדעת'][[78,79,81].indexOf(index)],tone:palette18[3],size:23,time:.6}
+ let n=+tag[0],text=tag.slice(1),chars=b>a,avot=index===78&&n<3&&['אברהם','יצחק','יעקב'].includes(tokens[0])
+ let level=chars||avot?'remez':'lev'
+ if(!lv18(level)){if(chars&&lv18('lev'))level='lev';else continue}
+ if(chars&&level==='lev')return {...defaults(a),a,b,text:['פתח את שפתי','גבורתך נצחית','להבין ולדעת'][[78,79,81].indexOf(index)],tone:palette18[3],size:23,time:.6,level,src:'כוונת הלב · נכתב בידי העורך'}
  if(chars&&tokens.some((_,i)=>general(a+i)||item()[3]?.[a+i]||listX().some(q=>q.a<=a+i&&q.b>=a+i)))return
- let d={...defaults(a),a,b,text,tone:palette18[n],path:chars?1:[0,6,2,0,7,1][n],size:chars||text.length<9?31:22,time:chars?1:.7,hold:.8,design:0}
+ let d={...defaults(a),a,b,text,tone:palette18[n],path:chars?1:[0,6,2,0,7,1][n],size:chars||text.length<9?31:22,time:chars?1:.7,hold:.8,design:0,level,src:chars?src18[text]:avot?src18.אבות:'כוונת הלב · נכתב בידי העורך'}
  if(chars){d.type='chars';d.picks=tokens.map(w=>n===5?w.length-1:0);if(index===81)d.picks[2]=1;if(outputX(d)!==text)return}
  return d
  }
