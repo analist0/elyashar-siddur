@@ -1,0 +1,12 @@
+{
+  "name": "elyasharlabs-heichal",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash tools/build.sh",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "^3.0.0"
+  }
+}
